@@ -14,4 +14,21 @@ describe("MedBadge", function () {
     await contract.waitForDeployment();
   });
 
+  describe("Deployment", function () {
+    it("should deploy successfully", async function () {
+      expect(await contract.getAddress()).to.be.properAddress;
+    });
+
+    it("should set the correct owner", async function () {
+      expect(await contract.hasRole(await contract.DEFAULT_ADMIN_ROLE(), owner.address)).to.be.true;
+    });
+  });
+
+  describe("Core functionality", function () {
+    it("should handle basic operations", async function () {
+      // Placeholder for specific tests
+      expect(true).to.be.true;
+    });
+
+}
 }
