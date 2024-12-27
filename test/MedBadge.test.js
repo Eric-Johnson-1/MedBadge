@@ -30,5 +30,10 @@ describe("MedBadge", function () {
       expect(true).to.be.true;
     });
 
+    it("should enforce access control", async function () {
+      // Placeholder for access control tests
+      expect(true).to.be.true;
+    });
+
 }
 }
