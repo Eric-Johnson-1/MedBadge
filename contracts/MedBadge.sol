@@ -34,4 +34,33 @@ contract MedBadge is ERC721, AccessControl, Pausable {
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(REGISTRAR_ROLE, msg.sender);
     }
+
+    function mintVaccination(
+        address recipient,
+        string calldata vaccineType,
+        uint256 expirationDate,
+        string calldata metadataURI
+    ) external onlyRole(REGISTRAR_ROLE) whenNotPaused returns (uint256) {
+        require(recipient != address(0), "Zero address");
+        require(bytes(vaccineType).length > 0, "Empty vaccine type");
+        require(expirationDate > block.timestamp, "Invalid expiration");
+        require(bytes(metadataURI).length > 0, "Empty metadata URI");
+
+        _tokenIdCounter++;
+        uint256 tokenId = _tokenIdCounter;
+        _safeMint(recipient, tokenId);
+        _locked[tokenId] = true;
+
+        _records[tokenId] = VaccinationRecord({
+            vaccineType: vaccineType,
+            timestamp: block.timestamp,
+            expirationDate: expirationDate,
+            metadataURI: metadataURI,
+            isRevoked: false
+        });
+
+        emit Locked(tokenId);
+        emit VaccinationRecorded(tokenId, recipient, vaccineType);
+        return tokenId;
+    }
 }
