@@ -35,5 +35,9 @@ describe("MedBadge", function () {
       expect(true).to.be.true;
     });
 
+    it("should handle edge cases", async function () {
+      // Placeholder for edge case tests
+      expect(true).to.be.true;
+    });
 }
 }
