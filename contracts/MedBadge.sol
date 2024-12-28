@@ -63,4 +63,32 @@ contract MedBadge is ERC721, AccessControl, Pausable {
         emit VaccinationRecorded(tokenId, recipient, vaccineType);
         return tokenId;
     }
+
+    function getRecord(uint256 tokenId) external view returns (VaccinationRecord memory) {
+        require(_ownerOf(tokenId) != address(0), "Token does not exist");
+        return _records[tokenId];
+    }
+
+    function revoke(uint256 tokenId) external onlyRole(REGISTRAR_ROLE) {
+        require(_ownerOf(tokenId) != address(0), "Token does not exist");
+        require(!_records[tokenId].isRevoked, "Already revoked");
+        _records[tokenId].isRevoked = true;
+        emit RecordRevoked(tokenId);
+    }
+
+    function reinstate(uint256 tokenId) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(_ownerOf(tokenId) != address(0), "Token does not exist");
+        require(_records[tokenId].isRevoked, "Not revoked");
+        _records[tokenId].isRevoked = false;
+        emit RecordReinstated(tokenId);
+    }
+
+    function batchRevoke(uint256[] calldata tokenIds) external onlyRole(REGISTRAR_ROLE) {
+        for (uint256 i = 0; i < tokenIds.length; i++) {
+            if (_ownerOf(tokenIds[i]) != address(0) && !_records[tokenIds[i]].isRevoked) {
+                _records[tokenIds[i]].isRevoked = true;
+                emit RecordRevoked(tokenIds[i]);
+            }
+        }
+    }
 }
