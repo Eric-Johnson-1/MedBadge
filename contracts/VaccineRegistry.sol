@@ -29,5 +29,26 @@ contract VaccineRegistry is Ownable {
         require(requiredDoses > 0, "Zero doses");
         _typeIdCounter++;
         uint256 typeId = _typeIdCounter;
-}
+        _types[typeId] = VaccineType({
+            name: name,
+            manufacturer: manufacturer,
+            requiredDoses: requiredDoses,
+            isActive: true
+        });
+        emit VaccineTypeRegistered(typeId, name);
+        return typeId;
+    }
+
+    function deactivateType(uint256 typeId) external onlyOwner {
+        require(_types[typeId].isActive, "Already inactive");
+        _types[typeId].isActive = false;
+        emit VaccineTypeDeactivated(typeId);
+    }
+
+    function reactivateType(uint256 typeId) external onlyOwner {
+        require(!_types[typeId].isActive, "Already active");
+        _types[typeId].isActive = true;
+        emit VaccineTypeReactivated(typeId);
+    }
+
 }
