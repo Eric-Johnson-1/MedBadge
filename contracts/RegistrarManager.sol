@@ -21,4 +21,20 @@ contract RegistrarManager is Ownable {
 
     constructor() Ownable(msg.sender) {}
 
+    function registerInstitution(string calldata name, string calldata country, address admin) external onlyOwner returns (uint256) {
+        require(bytes(name).length > 0, "Empty name");
+        _institutionIdCounter++;
+        _institutions[_institutionIdCounter] = Institution(name, country, true, admin);
+        emit InstitutionRegistered(_institutionIdCounter, name);
+        return _institutionIdCounter;
+    }
+
+    function authorizeRegistrar(address registrar, uint256 institutionId) external {
+        require(_institutions[institutionId].isActive, "Inactive institution");
+        require(msg.sender == _institutions[institutionId].admin || msg.sender == owner(), "Not authorized");
+        _registrars[registrar] = true;
+        _registrarInstitution[registrar] = institutionId;
+        emit RegistrarAuthorized(registrar, institutionId);
+    }
+
 }
