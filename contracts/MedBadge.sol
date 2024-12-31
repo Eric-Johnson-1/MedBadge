@@ -91,4 +91,16 @@ contract MedBadge is ERC721, AccessControl, Pausable {
             }
         }
     }
+
+    function locked(uint256 tokenId) external view returns (bool) {
+        require(_ownerOf(tokenId) != address(0), "Token does not exist");
+        return _locked[tokenId];
+    }
+
+    function _update(address to, uint256 tokenId, address auth) internal override returns (address) {
+        address from = _ownerOf(tokenId);
+        if (from != address(0) && to != address(0)) {
+            revert("SBT: transfer not allowed");
+        }
+}
 }

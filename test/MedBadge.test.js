@@ -39,5 +39,5 @@ describe("MedBadge", function () {
       // Placeholder for edge case tests
       expect(true).to.be.true;
     });
-}
-}
+  });
+});
