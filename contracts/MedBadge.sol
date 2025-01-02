@@ -102,5 +102,13 @@ contract MedBadge is ERC721, AccessControl, Pausable {
         if (from != address(0) && to != address(0)) {
             revert("SBT: transfer not allowed");
         }
-}
+        return super._update(to, tokenId, auth);
+    }
+
+    function supportsInterface(bytes4 interfaceId) public view override(ERC721, AccessControl) returns (bool) {
+        return interfaceId == 0xb45a3c0e || super.supportsInterface(interfaceId);
+    }
+
+    function pause() external onlyRole(DEFAULT_ADMIN_ROLE) { _pause(); }
+    function unpause() external onlyRole(DEFAULT_ADMIN_ROLE) { _unpause(); }
 }
