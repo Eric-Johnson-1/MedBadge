@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/introspection/ERC165.sol";
+import "./interfaces/IERC5192.sol";
+import "./VaccineRegistry.sol";
+import "./RegistrarManager.sol";
+
+/// @title MedBadgeSBT — Soulbound Vaccination Record Token
+/// @notice Each token represents a single vaccination dose administered to a patient.
+///         Tokens are permanently bound to the recipient (non-transferable, ERC-5192 compliant).
+///         Records can be revoked for error correction or vaccine recalls, and reinstated if needed.
+/// @dev Architecture:
+///      - Inherits ERC-721 for NFT compatibility (wallets, explorers, marketplaces display correctly)
+///      - Implements IERC5192 for SBT semantics (locked() always returns true)
+///      - Overrides _update() to prevent any transfer except mint and burn
+///      - Does NOT use ERC-721 Enumerable (saves ~20,000 Gas per mint; use The Graph for enumeration)
+///      - VaccinationRecord struct is optimized for storage slot packing (2 slots instead of 5)
+contract MedBadgeSBT is ERC721, IERC5192, ReentrancyGuard {
+    // ═══════════════════════════════════════════════════════════════════════
+    //                              TYPES
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Compact vaccination record structure (storage-slot optimized)
+    /// @dev Field layout for EVM storage packing:
+    ///      Slot 1: vaccineTypeId(2) + dose(1) + timestamp(6) + expirationTimestamp(6) + registrar(17 bytes of 20)
+    ///      Slot 2: registrar(remaining 3 bytes)
+    ///      Total: 35 bytes across 2 slots — 60% cheaper than naïve uint256 implementation (5 slots)
+    struct VaccinationRecord {
+        uint16 vaccineTypeId;       // Reference to VaccineRegistry (2 bytes)
+        uint8 dose;                  // Current dose number, 1-indexed (1 byte)
+        uint48 timestamp;            // Vaccination timestamp — sufficient until year 8,925,512 (6 bytes)
+        uint48 expirationTimestamp;  // Expiration timestamp, 0 = never expires (6 bytes)
+        address registrar;           // Address of the registrar who minted this record (20 bytes)
+    }
+
+    /// @notice Status of a vaccination record
+    enum RecordStatus {
+        Active,
+        Revoked
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                            STATE
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Auto-incrementing token ID counter
+    uint256 private _nextTokenId;
+
+    /// @notice Reference to the VaccineRegistry contract
+    VaccineRegistry public immutable vaccineRegistry;
+
+    /// @notice Reference to the RegistrarManager contract
+    RegistrarManager public immutable registrarManager;
+
+    /// @notice Mapping from token ID to its vaccination record data
+    mapping(uint256 => VaccinationRecord) public records;
+
+    /// @notice Mapping from token ID to its metadata URI (IPFS or dynamic rendering service)
+    mapping(uint256 => string) private _tokenURIs;
+
+    /// @notice Mapping from token ID to its current status (Active or Revoked)
+    mapping(uint256 => RecordStatus) public recordStatus;
+
+    /// @notice Mapping from token ID to the reason for revocation (empty if not revoked)
+    mapping(uint256 => string) public revocationReason;
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                            EVENTS
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Emitted when a new vaccination record SBT is minted
+    event VaccinationMinted(
+        uint256 indexed tokenId,
+        address indexed vaccinee,
+        uint16 vaccineTypeId,
+        uint8 dose,
+        uint48 timestamp,
+        address indexed registrar
+    );
+
+    /// @notice Emitted when a vaccination record is revoked (error correction / vaccine recall)
+    event RecordRevoked(uint256 indexed tokenId, address indexed revokedBy, string reason);
+
+    /// @notice Emitted when a mistakenly revoked record is reinstated
+    event RecordReinstated(uint256 indexed tokenId, address indexed reinstatedBy);
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                            ERRORS
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Thrown when trying to transfer an SBT (transfers are not allowed)
+    error SBTTransferNotAllowed();
+
+    /// @notice Thrown when the vaccine type or dose number is invalid
+    error InvalidVaccineOrDose();
+
+    /// @notice Thrown when the expiration timestamp is in the past
+    error ExpirationMustBeInFuture();
+
+    /// @notice Thrown when a non-authorized user tries to revoke a record
+    error NotAuthorizedToRevoke();
+
+    /// @notice Thrown when trying to revoke an already revoked record
+    error RecordAlreadyRevoked();
+
+    /// @notice Thrown when trying to reinstate a record that is not revoked
+    error RecordNotRevoked();
+
+    /// @notice Thrown when the revocation reason is empty
+    error ReasonRequired();
+
+    /// @notice Thrown when the batch size exceeds the maximum limit
+    error BatchTooLarge();
+
+    /// @notice Thrown when the vaccinee address is invalid
+    error InvalidVaccineeAddress();
+
+    /// @notice Thrown when the metadata URI is empty
+    error EmptyMetadataURI();
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                         CONSTANTS
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Maximum number of records that can be batch-revoked in a single transaction
+    uint256 public constant MAX_BATCH_REVOKE = 200;
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                          CONSTRUCTOR
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Initialize the MedBadge SBT contract
+    /// @param _vaccineRegistry Address of the deployed VaccineRegistry contract
+    /// @param _registrarManager Address of the deployed RegistrarManager contract
+    constructor(
+        address _vaccineRegistry,
+        address _registrarManager
+    ) ERC721("MedBadge Vaccination Record", "MEDBADGE") {
+        vaccineRegistry = VaccineRegistry(_vaccineRegistry);
+        registrarManager = RegistrarManager(_registrarManager);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                        MINT FUNCTIONS
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Mint a new vaccination record SBT
+    /// @dev Only callable by active registrars (verified via RegistrarManager).
+    ///      The token is immediately locked (ERC-5192) upon minting.
+    /// @param vaccinee The address of the person who received the vaccination
+    /// @param vaccineTypeId The vaccine type ID (must be active in VaccineRegistry)
+    /// @param dose The dose number (1-indexed, must be <= maxDoses for the vaccine type)
+    /// @param expirationTimestamp When this record expires (0 = never expires)
+    /// @param metadataURI URI pointing to the token metadata (IPFS or dynamic rendering)
+    /// @return tokenId The ID of the newly minted token
+    function mintVaccination(
+        address vaccinee,
+        uint16 vaccineTypeId,
+        uint8 dose,
+        uint48 expirationTimestamp,
+        string calldata metadataURI
+    ) external whenNotPaused nonReentrant returns (uint256) {
+        // Access control: only active registrars in active institutions can mint
+        if (!registrarManager.isRegistrar(msg.sender)) {
+            revert RegistrarManager.NotActiveRegistrar();
+        }
+
+        // Validate vaccination parameters against the on-chain registry
+        if (!vaccineRegistry.isValidVaccination(vaccineTypeId, dose)) {
+            revert InvalidVaccineOrDose();
+        }
+
+        // Validate expiration timestamp (0 means no expiration)
+        if (expirationTimestamp != 0 && expirationTimestamp <= uint48(block.timestamp)) {
+            revert ExpirationMustBeInFuture();
+        }
+
+        // Validate vaccinee address
+        if (vaccinee == address(0)) revert InvalidVaccineeAddress();
+
+        // Validate metadata URI
+        if (bytes(metadataURI).length == 0) revert EmptyMetadataURI();
+
+        // Mint the SBT
+        uint256 tokenId = _nextTokenId++;
+        _safeMint(vaccinee, tokenId);
+
+        // Store the compact vaccination record
+        records[tokenId] = VaccinationRecord({
+            vaccineTypeId: vaccineTypeId,
+            dose: dose,
+            timestamp: uint48(block.timestamp),
+            expirationTimestamp: expirationTimestamp,
+            registrar: msg.sender
+        });
+
+}
+}
