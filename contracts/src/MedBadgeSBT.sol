@@ -197,5 +197,66 @@ contract MedBadgeSBT is ERC721, IERC5192, ReentrancyGuard {
             registrar: msg.sender
         });
 
+        // Store the metadata URI
+        _tokenURIs[tokenId] = metadataURI;
+
+        // Emit ERC-5192 Locked event — SBT is locked immediately upon minting
+        emit Locked(tokenId);
+
+        // Emit detailed vaccination event for The Graph indexing
+        emit VaccinationMinted(
+            tokenId,
+            vaccinee,
+            vaccineTypeId,
+            dose,
+            uint48(block.timestamp),
+            msg.sender
+        );
+
+        return tokenId;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                    REVOCATION & REINSTATEMENT
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Revoke an incorrect vaccination record
+    /// @dev Only the original minting registrar or the contract owner can revoke a record.
+    ///      Revocation does NOT burn the token — the SBT still exists but is marked as Revoked.
+    ///      This preserves the full audit trail while excluding the record from level calculations.
+    /// @param tokenId The token ID to revoke
+    /// @param reason The reason for revocation (stored on-chain for auditability; must not be empty)
+    function revokeRecord(uint256 tokenId, string calldata reason) external {
+        VaccinationRecord storage record = records[tokenId];
+
+        // Authorization: original registrar or contract owner (multisig)
+        if (msg.sender != record.registrar && msg.sender != registrarManager.owner()) {
+            revert NotAuthorizedToRevoke();
+        }
+
+        // Cannot revoke an already revoked record
+        if (recordStatus[tokenId] == RecordStatus.Revoked) revert RecordAlreadyRevoked();
+
+        // Reason is mandatory for audit trail
+        if (bytes(reason).length == 0) revert ReasonRequired();
+
+        recordStatus[tokenId] = RecordStatus.Revoked;
+        revocationReason[tokenId] = reason;
+
+        emit RecordRevoked(tokenId, msg.sender, reason);
+    }
+
+    /// @notice Batch revoke multiple records (for vaccine recalls or data corrections)
+    /// @dev Only callable by the contract owner (multisig). Limited to MAX_BATCH_REVOKE to prevent gas exhaustion.
+    ///      Already-revoked records are silently skipped.
+    /// @param tokenIds Array of token IDs to revoke
+    /// @param reason The shared reason for batch revocation
+    function batchRevokeRecords(uint256[] calldata tokenIds, string calldata reason) external {
+        // Only owner can batch revoke
+        if (msg.sender != registrarManager.owner()) revert NotAuthorizedToRevoke();
+
+        // Prevent gas exhaustion with large batches
+        if (tokenIds.length > MAX_BATCH_REVOKE) revert BatchTooLarge();
+
 }
 }
