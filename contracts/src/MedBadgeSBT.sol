@@ -258,5 +258,57 @@ contract MedBadgeSBT is ERC721, IERC5192, ReentrancyGuard {
         // Prevent gas exhaustion with large batches
         if (tokenIds.length > MAX_BATCH_REVOKE) revert BatchTooLarge();
 
-}
+        // Reason is mandatory
+        if (bytes(reason).length == 0) revert ReasonRequired();
+
+        for (uint256 i = 0; i < tokenIds.length; i++) {
+            // Skip already revoked records silently
+            if (recordStatus[tokenIds[i]] == RecordStatus.Active) {
+                recordStatus[tokenIds[i]] = RecordStatus.Revoked;
+                revocationReason[tokenIds[i]] = reason;
+                emit RecordRevoked(tokenIds[i], msg.sender, reason);
+            }
+        }
+    }
+
+    /// @notice Reinstate a mistakenly revoked record
+    /// @dev Only callable by the contract owner (multisig).
+    ///      Uses `delete` on revocationReason to reclaim storage and earn Gas refund.
+    /// @param tokenId The token ID to reinstate
+    function reinstateRecord(uint256 tokenId) external {
+        if (msg.sender != registrarManager.owner()) revert NotAuthorizedToRevoke();
+        if (recordStatus[tokenId] != RecordStatus.Revoked) revert RecordNotRevoked();
+
+        recordStatus[tokenId] = RecordStatus.Active;
+        delete revocationReason[tokenId]; // Reclaim storage → Gas refund
+
+        emit RecordReinstated(tokenId, msg.sender);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                     ERC-5192: SOULBOUND LOGIC
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Returns whether a token is locked (SBT: always true)
+    /// @dev Reverts for non-existent tokens, as required by ERC-5192
+    /// @param tokenId The token ID to check
+    /// @return True — all MedBadge tokens are permanently locked
+    function locked(uint256 tokenId) external view override returns (bool) {
+        _requireOwned(tokenId);
+        return true; // SBT: always locked, never transferable
+    }
+
+    /// @dev Override _update to prevent transfers. Only mint (from == 0) and burn (to == 0) are allowed.
+    function _update(address to, uint256 tokenId, address auth) internal override returns (address) {
+        address from = _ownerOf(tokenId);
+        if (from != address(0) && to != address(0)) {
+            revert SBTTransferNotAllowed();
+        }
+        return super._update(to, tokenId, auth);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                         TOKEN URI
+    // ═══════════════════════════════════════════════════════════════════════
+
 }
