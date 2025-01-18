@@ -356,4 +356,42 @@ contract MedBadgeSBT is ERC721, IERC5192, ReentrancyGuard {
         );
     }
 
+    /// @notice Check if a record is currently valid (active and not expired)
+    /// @param tokenId The token ID to check
+    /// @return True if the record is active and not past its expiration date
+    function isRecordValid(uint256 tokenId) external view returns (bool) {
+        if (recordStatus[tokenId] == RecordStatus.Revoked) return false;
+
+        VaccinationRecord storage record = records[tokenId];
+        // If expirationTimestamp is 0, the record never expires
+        if (record.expirationTimestamp == 0) return true;
+        // Otherwise, check if we're still before the expiration
+        return uint48(block.timestamp) < record.expirationTimestamp;
+    }
+
+    /// @notice Get the total number of minted tokens (including revoked ones)
+    /// @return The total supply
+    function totalSupply() external view returns (uint256) {
+        return _nextTokenId;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                     ERC-165 INTERFACE SUPPORT
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Check if the contract supports a given interface
+    /// @dev Returns true for ERC-721, ERC-5192, and ERC-165
+    function supportsInterface(bytes4 interfaceId) public view override returns (bool) {
+        return interfaceId == type(IERC5192).interfaceId || super.supportsInterface(interfaceId);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                         PAUSE PROXY
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @dev Internal modifier proxying to RegistrarManager's paused state
+    modifier whenNotPaused() {
+        require(!registrarManager.paused(), "MedBadgeSBT: paused");
+        _;
+    }
 }
