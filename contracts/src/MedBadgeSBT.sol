@@ -311,4 +311,49 @@ contract MedBadgeSBT is ERC721, IERC5192, ReentrancyGuard {
     //                         TOKEN URI
     // ═══════════════════════════════════════════════════════════════════════
 
+    /// @notice Returns the metadata URI for a given token
+    /// @dev URI can point to IPFS (static) or a dynamic rendering service
+    /// @param tokenId The token ID
+    /// @return The metadata URI string
+    function tokenURI(uint256 tokenId) public view override returns (string memory) {
+        _requireOwned(tokenId);
+        return _tokenURIs[tokenId];
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                        VIEW FUNCTIONS
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Get the full vaccination record for a token
+    /// @param tokenId The token ID to query
+    /// @return vaccineTypeId The vaccine type ID
+    /// @return dose The dose number
+    /// @return timestamp The vaccination timestamp
+    /// @return expirationTimestamp The expiration timestamp (0 = never)
+    /// @return registrar The registrar who minted this record
+    /// @return status The current record status (Active or Revoked)
+    function getRecord(uint256 tokenId)
+        external
+        view
+        returns (
+            uint16 vaccineTypeId,
+            uint8 dose,
+            uint48 timestamp,
+            uint48 expirationTimestamp,
+            address registrar,
+            RecordStatus status
+        )
+    {
+        _requireOwned(tokenId);
+        VaccinationRecord storage record = records[tokenId];
+        return (
+            record.vaccineTypeId,
+            record.dose,
+            record.timestamp,
+            record.expirationTimestamp,
+            record.registrar,
+            recordStatus[tokenId]
+        );
+    }
+
 }
