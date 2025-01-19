@@ -2,12 +2,9 @@
   "name": "medbadge",
   "version": "0.1.0",
   "private": true,
+  "description": "Blockchain-based vaccination record management system using Soulbound Tokens (ERC-5192)",
   "scripts": {
-    "compile": "npx hardhat compile",
-    "test": "npx hardhat test"
-  },
-  "devDependencies": {
-    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
-    "hardhat": "^2.19.0"
+    "contracts:build": "cd contracts && forge build",
+    "contracts:test": "cd contracts && forge test -vvv"
   }
 }
