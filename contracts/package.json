@@ -1,0 +1,12 @@
+{
+  "name": "medbadge-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MedBadge smart contracts — ERC-5192 Soulbound Vaccination Records",
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.2.0"
+  },
+  "devDependencies": {
+    "forge-std": "github:foundry-rs/forge-std"
+  }
+}

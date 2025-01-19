@@ -12,13 +12,18 @@ Three-contract system:
 ## Tech Stack
 
 - Solidity ^0.8.20
-- Hardhat
-- OpenZeppelin Contracts
+- Foundry (forge, cast, anvil)
+- OpenZeppelin Contracts v5
 
 ## Getting Started
 
 ```bash
-npm install
-npx hardhat compile
-npx hardhat test
+# Install dependencies
+bun install
+
+# Build contracts
+forge build
+
+# Run tests
+forge test -vvv
 ```
