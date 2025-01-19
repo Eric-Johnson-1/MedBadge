@@ -212,4 +212,95 @@ contract RegistrarManager is Ownable2Step, Pausable {
         _unpause();
     }
 
+    // ═══════════════════════════════════════════════════════════════════════
+    //                INSTITUTION ADMIN FUNCTIONS (Phase 2)
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Institution admin adds a registrar under their institution
+    /// @param registrar The registrar's wallet address
+    /// @param institutionId The institution ID (must match caller's admin role)
+    function addRegistrar(address registrar, uint16 institutionId)
+        external
+        onlyInstitutionAdmin(institutionId)
+    {
+        _addRegistrar(registrar, institutionId);
+    }
+
+    /// @notice Institution admin removes a registrar from their institution
+    /// @param registrar The registrar's wallet address
+    /// @param institutionId The institution ID (must match caller's admin role)
+    function removeRegistrar(address registrar, uint16 institutionId)
+        external
+        onlyInstitutionAdmin(institutionId)
+    {
+        _removeRegistrar(registrar, institutionId);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                        VIEW FUNCTIONS
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Check if an address is an active registrar
+    /// @param addr The address to check
+    /// @return True if the address is an active registrar in an active institution
+    function isRegistrar(address addr) external view returns (bool) {
+        RegistrarInfo storage info = registrars[addr];
+        return info.active && institutions[info.institutionId].active;
+    }
+
+    /// @notice Get the institution ID for a registrar
+    /// @param registrar The registrar's address
+    /// @return institutionId The institution ID (0 if not a registrar)
+    function getRegistrarInstitution(address registrar) external view returns (uint16) {
+        return registrars[registrar].institutionId;
+    }
+
+    /// @notice Get institution details
+    /// @param id The institution ID
+    /// @return name Institution name
+    /// @return admin Admin address
+    /// @return active Whether active
+    /// @return registrarCount Number of registrars
+    function getInstitution(uint16 id)
+        external
+        view
+        returns (string memory name, address admin, bool active, uint32 registrarCount)
+    {
+        _requireInstitutionExists(id);
+        Institution storage inst = institutions[id];
+        return (inst.name, inst.admin, inst.active, inst.registrarCount);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                       INTERNAL HELPERS
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @dev Internal logic for adding a registrar
+    function _addRegistrar(address registrar, uint16 institutionId) internal {
+        if (registrar == address(0)) revert InvalidAddress();
+        _requireInstitutionExists(institutionId);
+        if (!institutions[institutionId].active) revert InstitutionNotActive();
+        if (registrars[registrar].active) revert RegistrarAlreadyActive();
+
+        registrars[registrar] = RegistrarInfo({institutionId: institutionId, active: true});
+        institutions[institutionId].registrarCount++;
+
+        emit RegistrarAdded(registrar, institutionId);
+    }
+
+    /// @dev Internal logic for removing a registrar
+    function _removeRegistrar(address registrar, uint16 institutionId) internal {
+        if (registrars[registrar].institutionId != institutionId) revert RegistrarNotInInstitution();
+        if (!registrars[registrar].active) revert NotActiveRegistrar();
+
+        registrars[registrar].active = false;
+        institutions[institutionId].registrarCount--;
+
+        emit RegistrarRemoved(registrar, institutionId);
+    }
+
+    /// @dev Reverts if the institution ID does not correspond to an existing institution
+    function _requireInstitutionExists(uint16 id) internal view {
+        if (bytes(institutions[id].name).length == 0) revert InstitutionNotFound();
+    }
 }
