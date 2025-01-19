@@ -1,7 +1,5 @@
 node_modules/
 .env
 dist/
-coverage/
-typechain-types/
+out/
 cache/
-artifacts/
