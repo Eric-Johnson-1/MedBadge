@@ -122,5 +122,56 @@ contract VaccineRegistry is Ownable2Step {
         _requireExists(id);
         if (!vaccines[id].active) revert VaccineAlreadyInactive();
 
-}
+        vaccines[id].active = false;
+        emit VaccineTypeDeactivated(id);
+    }
+
+    /// @notice Reactivate a previously deactivated vaccine type
+    /// @param id The vaccine type ID to reactivate
+    function reactivateVaccineType(uint16 id) external onlyOwner {
+        _requireExists(id);
+        if (vaccines[id].active) revert VaccineAlreadyActive();
+
+        vaccines[id].active = true;
+        emit VaccineTypeReactivated(id);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                        VIEW FUNCTIONS
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @notice Validate whether a vaccination (vaccine type + dose number) is legitimate
+    /// @param vaccineTypeId The vaccine type ID to check
+    /// @param dose The dose number (1-indexed) to validate
+    /// @return valid True if the vaccine type is active and the dose is within the allowed range
+    function isValidVaccination(uint16 vaccineTypeId, uint8 dose) external view returns (bool valid) {
+        VaccineType storage v = vaccines[vaccineTypeId];
+        return v.active && dose >= 1 && dose <= v.maxDoses;
+    }
+
+    /// @notice Get the full details of a registered vaccine type
+    /// @param id The vaccine type ID
+    /// @return name Short abbreviation
+    /// @return fullName Full scientific name
+    /// @return maxDoses Maximum recommended doses
+    /// @return requiresBooster Whether booster shots are needed
+    /// @return active Whether the vaccine type is currently enabled
+    function getVaccineType(uint16 id)
+        external
+        view
+        returns (string memory name, string memory fullName, uint8 maxDoses, bool requiresBooster, bool active)
+    {
+        _requireExists(id);
+        VaccineType storage v = vaccines[id];
+        return (v.name, v.fullName, v.maxDoses, v.requiresBooster, v.active);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                       INTERNAL HELPERS
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /// @dev Reverts if the vaccine type ID does not correspond to a registered vaccine
+    function _requireExists(uint16 id) internal view {
+        if (bytes(vaccines[id].name).length == 0) revert VaccineTypeNotFound();
+    }
 }
