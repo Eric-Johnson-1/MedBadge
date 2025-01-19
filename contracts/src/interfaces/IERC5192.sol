@@ -16,4 +16,10 @@ interface IERC5192 {
     /// @param tokenId The identifier for a token.
     event Unlocked(uint256 tokenId);
 
+    /// @notice Returns the locking status of an SBT.
+    /// @dev SBTs assigned to zero address are considered invalid, and queries
+    ///      about them SHOULD throw.
+    /// @param tokenId The identifier for an SBT.
+    /// @return Whether the SBT is locked.
+    function locked(uint256 tokenId) external view returns (bool);
 }
