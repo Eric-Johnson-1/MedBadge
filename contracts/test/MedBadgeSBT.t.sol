@@ -147,4 +147,180 @@ contract MedBadgeSBTTest is Test {
         vm.expectRevert(MedBadgeSBT.InvalidVaccineOrDose.selector);
         sbt.mintVaccination(vaccinee, dtapId, 0, 0, "ipfs://meta");
     }
+
+    function test_mint_revert_pastExpiration() public {
+        // Warp to a realistic timestamp (Foundry default is 1, so timestamp-1 = 0 = "no expiration")
+        vm.warp(1_700_000_000);
+        uint48 pastTime = uint48(block.timestamp - 100);
+
+        vm.prank(registrar);
+        vm.expectRevert(MedBadgeSBT.ExpirationMustBeInFuture.selector);
+        sbt.mintVaccination(vaccinee, dtapId, 1, pastTime, "ipfs://meta");
+    }
+
+    function test_mint_revert_zeroAddress() public {
+        vm.prank(registrar);
+        vm.expectRevert(MedBadgeSBT.InvalidVaccineeAddress.selector);
+        sbt.mintVaccination(address(0), dtapId, 1, 0, "ipfs://meta");
+    }
+
+    function test_mint_revert_emptyURI() public {
+        vm.prank(registrar);
+        vm.expectRevert(MedBadgeSBT.EmptyMetadataURI.selector);
+        sbt.mintVaccination(vaccinee, dtapId, 1, 0, "");
+    }
+
+    function test_mint_revert_whenPaused() public {
+        vm.prank(owner);
+        manager.pause();
+
+        vm.prank(registrar);
+        vm.expectRevert("MedBadgeSBT: paused");
+        sbt.mintVaccination(vaccinee, dtapId, 1, 0, "ipfs://meta");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                    ERC-5192: Soulbound Tests
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_locked_alwaysTrue() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        assertTrue(sbt.locked(tokenId));
+    }
+
+    function test_transfer_revert() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(vaccinee);
+        vm.expectRevert(MedBadgeSBT.SBTTransferNotAllowed.selector);
+        sbt.transferFrom(vaccinee, nobody, tokenId);
+    }
+
+    function test_safeTransfer_revert() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(vaccinee);
+        vm.expectRevert(MedBadgeSBT.SBTTransferNotAllowed.selector);
+        sbt.safeTransferFrom(vaccinee, nobody, tokenId);
+    }
+
+    function test_supportsInterface_ERC5192() public view {
+        // ERC-5192 interface ID
+        assertTrue(sbt.supportsInterface(type(IERC5192).interfaceId));
+    }
+
+    function test_supportsInterface_ERC721() public view {
+        // ERC-721 interface ID
+        assertTrue(sbt.supportsInterface(0x80ac58cd));
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                        Token URI
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_tokenURI() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://QmTest123"
+        );
+
+        assertEq(sbt.tokenURI(tokenId), "ipfs://QmTest123");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                      Revocation Tests
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_revokeRecord_byRegistrar() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(registrar);
+        sbt.revokeRecord(tokenId, "Wrong vaccine type entered");
+
+        (, , , , , MedBadgeSBT.RecordStatus status) = sbt.getRecord(tokenId);
+        assertEq(uint8(status), uint8(MedBadgeSBT.RecordStatus.Revoked));
+        assertEq(sbt.revocationReason(tokenId), "Wrong vaccine type entered");
+    }
+
+    function test_revokeRecord_byOwner() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(owner);
+        sbt.revokeRecord(tokenId, "Vaccine batch recalled");
+
+        (, , , , , MedBadgeSBT.RecordStatus status) = sbt.getRecord(tokenId);
+        assertEq(uint8(status), uint8(MedBadgeSBT.RecordStatus.Revoked));
+    }
+
+    function test_revokeRecord_emitsEvent() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(registrar);
+        vm.expectEmit(true, true, false, true);
+        emit MedBadgeSBT.RecordRevoked(tokenId, registrar, "Error");
+        sbt.revokeRecord(tokenId, "Error");
+    }
+
+    function test_revokeRecord_revert_unauthorized() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(nobody);
+        vm.expectRevert(MedBadgeSBT.NotAuthorizedToRevoke.selector);
+        sbt.revokeRecord(tokenId, "Reason");
+    }
+
 }
