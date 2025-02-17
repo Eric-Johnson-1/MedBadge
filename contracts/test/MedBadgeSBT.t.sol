@@ -323,4 +323,158 @@ contract MedBadgeSBTTest is Test {
         sbt.revokeRecord(tokenId, "Reason");
     }
 
+    function test_revokeRecord_revert_alreadyRevoked() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.startPrank(registrar);
+        sbt.revokeRecord(tokenId, "First reason");
+
+        vm.expectRevert(MedBadgeSBT.RecordAlreadyRevoked.selector);
+        sbt.revokeRecord(tokenId, "Second reason");
+        vm.stopPrank();
+    }
+
+    function test_revokeRecord_revert_emptyReason() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(registrar);
+        vm.expectRevert(MedBadgeSBT.ReasonRequired.selector);
+        sbt.revokeRecord(tokenId, "");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                      Batch Revocation Tests
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_batchRevokeRecords() public {
+        vm.startPrank(registrar);
+        uint256 t0 = sbt.mintVaccination(vaccinee, dtapId, 1, 0, "ipfs://1");
+        uint256 t1 = sbt.mintVaccination(vaccinee, dtapId, 2, 0, "ipfs://2");
+        uint256 t2 = sbt.mintVaccination(vaccinee, dtapId, 3, 0, "ipfs://3");
+        vm.stopPrank();
+
+        uint256[] memory ids = new uint256[](3);
+        ids[0] = t0;
+        ids[1] = t1;
+        ids[2] = t2;
+
+        vm.prank(owner);
+        sbt.batchRevokeRecords(ids, "Vaccine batch recall");
+
+        for (uint256 i = 0; i < 3; i++) {
+            (, , , , , MedBadgeSBT.RecordStatus status) = sbt.getRecord(ids[i]);
+            assertEq(uint8(status), uint8(MedBadgeSBT.RecordStatus.Revoked));
+        }
+    }
+
+    function test_batchRevokeRecords_skipsAlreadyRevoked() public {
+        vm.startPrank(registrar);
+        uint256 t0 = sbt.mintVaccination(vaccinee, dtapId, 1, 0, "ipfs://1");
+        uint256 t1 = sbt.mintVaccination(vaccinee, dtapId, 2, 0, "ipfs://2");
+        vm.stopPrank();
+
+        // Revoke t0 individually first
+        vm.prank(registrar);
+        sbt.revokeRecord(t0, "Individual reason");
+
+        // Batch revoke including already-revoked t0
+        uint256[] memory ids = new uint256[](2);
+        ids[0] = t0;
+        ids[1] = t1;
+
+        vm.prank(owner);
+        sbt.batchRevokeRecords(ids, "Batch reason");
+
+        // t0 should still have its original reason
+        assertEq(sbt.revocationReason(t0), "Individual reason");
+        // t1 should have the batch reason
+        assertEq(sbt.revocationReason(t1), "Batch reason");
+    }
+
+    function test_batchRevokeRecords_revert_tooLarge() public {
+        uint256[] memory ids = new uint256[](201);
+        vm.prank(owner);
+        vm.expectRevert(MedBadgeSBT.BatchTooLarge.selector);
+        sbt.batchRevokeRecords(ids, "Reason");
+    }
+
+    function test_batchRevokeRecords_revert_notOwner() public {
+        uint256[] memory ids = new uint256[](1);
+        vm.prank(nobody);
+        vm.expectRevert(MedBadgeSBT.NotAuthorizedToRevoke.selector);
+        sbt.batchRevokeRecords(ids, "Reason");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                      Reinstatement Tests
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_reinstateRecord() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(registrar);
+        sbt.revokeRecord(tokenId, "Mistake");
+
+        vm.prank(owner);
+        sbt.reinstateRecord(tokenId);
+
+        (, , , , , MedBadgeSBT.RecordStatus status) = sbt.getRecord(tokenId);
+        assertEq(uint8(status), uint8(MedBadgeSBT.RecordStatus.Active));
+        assertEq(sbt.revocationReason(tokenId), ""); // Reason deleted
+    }
+
+    function test_reinstateRecord_revert_notRevoked() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(owner);
+        vm.expectRevert(MedBadgeSBT.RecordNotRevoked.selector);
+        sbt.reinstateRecord(tokenId);
+    }
+
+    function test_reinstateRecord_revert_notOwner() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(registrar);
+        sbt.revokeRecord(tokenId, "Mistake");
+
+        vm.prank(nobody);
+        vm.expectRevert(MedBadgeSBT.NotAuthorizedToRevoke.selector);
+        sbt.reinstateRecord(tokenId);
+    }
+
 }
