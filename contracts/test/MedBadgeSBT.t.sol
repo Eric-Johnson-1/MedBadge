@@ -624,4 +624,113 @@ contract MedBadgeSBTTest is Test {
         sbt.reinstateRecord(tokenId);
     }
 
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Constructor & Storage
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_constructor_storesContracts() public view {
+        assertEq(address(sbt.vaccineRegistry()), address(registry));
+        assertEq(address(sbt.registrarManager()), address(manager));
+    }
+
+    function test_name_and_symbol() public view {
+        assertEq(sbt.name(), "MedBadge Vaccination Record");
+        assertEq(sbt.symbol(), "MEDBADGE");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Batch Revoke Boundaries
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_batchRevokeRecords_emptyArray() public {
+        uint256[] memory ids = new uint256[](0);
+        // Empty batch should succeed silently (no-op)
+        vm.prank(owner);
+        sbt.batchRevokeRecords(ids, "Empty batch");
+    }
+
+    function test_batchRevokeRecords_exactly200() public {
+        // Mint 200 tokens (max allowed batch size)
+        vm.startPrank(registrar);
+        uint256[] memory ids = new uint256[](200);
+        for (uint256 i = 0; i < 200; i++) {
+            address target = address(uint160(0x1000 + i));
+            ids[i] = sbt.mintVaccination(target, dtapId, 1, 0, "ipfs://batch");
+        }
+        vm.stopPrank();
+
+        // Batch revoke exactly 200 — should succeed
+        vm.prank(owner);
+        sbt.batchRevokeRecords(ids, "Recall batch limit");
+
+        // Verify first and last
+        (, , , , , MedBadgeSBT.RecordStatus statusFirst) = sbt.getRecord(
+            ids[0]
+        );
+        (, , , , , MedBadgeSBT.RecordStatus statusLast) = sbt.getRecord(
+            ids[199]
+        );
+        assertEq(uint8(statusFirst), uint8(MedBadgeSBT.RecordStatus.Revoked));
+        assertEq(uint8(statusLast), uint8(MedBadgeSBT.RecordStatus.Revoked));
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Transfer Variants
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_safeTransferFrom_withData_revert() public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        vm.prank(vaccinee);
+        vm.expectRevert(MedBadgeSBT.SBTTransferNotAllowed.selector);
+        sbt.safeTransferFrom(vaccinee, nobody, tokenId, "");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Multi-User Minting
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_mint_multipleVaccinees_sameVaccine() public {
+        address alice = address(0x10);
+        address bob = address(0x11);
+
+        vm.startPrank(registrar);
+        uint256 t0 = sbt.mintVaccination(alice, dtapId, 1, 0, "ipfs://a1");
+        uint256 t1 = sbt.mintVaccination(bob, dtapId, 1, 0, "ipfs://b1");
+        vm.stopPrank();
+
+        assertEq(sbt.ownerOf(t0), alice);
+        assertEq(sbt.ownerOf(t1), bob);
+        assertEq(sbt.totalSupply(), 2);
+    }
+
+    function test_revokeRecord_byRegistrar_notOriginalRegistrar_reverts()
+        public
+    {
+        // Registrar mints, but a different registrar tries to revoke
+        address registrar2 = address(0x6);
+        vm.prank(owner);
+        manager.ownerAddRegistrar(registrar2, instId);
+
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(
+            vaccinee,
+            dtapId,
+            1,
+            0,
+            "ipfs://meta"
+        );
+
+        // Different registrar cannot revoke
+        vm.prank(registrar2);
+        vm.expectRevert(MedBadgeSBT.NotAuthorizedToRevoke.selector);
+        sbt.revokeRecord(tokenId, "Wrong registrar");
+    }
 }
