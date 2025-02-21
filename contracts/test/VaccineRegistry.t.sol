@@ -247,4 +247,114 @@ contract VaccineRegistryTest is Test {
     //                   Edge Cases: Dose Boundary
     // ═══════════════════════════════════════════════════════════════════════
 
+    function test_isValidVaccination_doseEqualsMaxDoses() public {
+        vm.prank(owner);
+        uint16 id = registry.addVaccineType(
+            "TestVax",
+            "Test Vaccine",
+            3,
+            false
+        );
+
+        // dose == maxDoses should be valid
+        assertTrue(registry.isValidVaccination(id, 3));
+
+        // dose > maxDoses should be invalid
+        assertFalse(registry.isValidVaccination(id, 4));
+    }
+
+    function test_isValidVaccination_doseZero() public {
+        vm.prank(owner);
+        uint16 id = registry.addVaccineType(
+            "TestVax2",
+            "Test Vaccine 2",
+            3,
+            false
+        );
+
+        // dose 0 should be invalid
+        assertFalse(registry.isValidVaccination(id, 0));
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Ownable2Step
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_ownable2Step_transferOwnership() public {
+        address newOwner = address(0x42);
+
+        vm.prank(owner);
+        registry.transferOwnership(newOwner);
+
+        // Owner hasn't changed yet — pending transfer
+        assertEq(registry.owner(), owner);
+
+        // New owner accepts
+        vm.prank(newOwner);
+        registry.acceptOwnership();
+
+        assertEq(registry.owner(), newOwner);
+    }
+
+    function test_ownable2Step_nonPendingOwner_cannotAccept() public {
+        address newOwner = address(0x42);
+        address impostor = address(0x99);
+
+        vm.prank(owner);
+        registry.transferOwnership(newOwner);
+
+        // Impostor cannot accept
+        vm.prank(impostor);
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "OwnableUnauthorizedAccount(address)",
+                impostor
+            )
+        );
+        registry.acceptOwnership();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Duplicate State Changes
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_deactivateVaccineType_alreadyInactive_reverts() public {
+        vm.startPrank(owner);
+        uint16 id = registry.addVaccineType("Temp", "Temporary", 2, false);
+        registry.deactivateVaccineType(id);
+
+        vm.expectRevert(VaccineRegistry.VaccineAlreadyInactive.selector);
+        registry.deactivateVaccineType(id);
+        vm.stopPrank();
+    }
+
+    function test_reactivateVaccineType_alreadyActive_reverts() public {
+        vm.startPrank(owner);
+        uint16 id = registry.addVaccineType(
+            "Active",
+            "Already Active",
+            2,
+            false
+        );
+
+        vm.expectRevert(VaccineRegistry.VaccineAlreadyActive.selector);
+        registry.reactivateVaccineType(id);
+        vm.stopPrank();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Sequential IDs
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_addVaccineType_sequentialIds() public {
+        vm.startPrank(owner);
+        uint16 id0 = registry.addVaccineType("V0", "Vaccine 0", 1, false);
+        uint16 id1 = registry.addVaccineType("V1", "Vaccine 1", 2, true);
+        uint16 id2 = registry.addVaccineType("V2", "Vaccine 2", 3, false);
+        vm.stopPrank();
+
+        assertEq(id0, 0);
+        assertEq(id1, 1);
+        assertEq(id2, 2);
+    }
 }
