@@ -123,5 +123,128 @@ contract VaccineRegistryTest is Test {
         uint16 id = registry.addVaccineType("X", "X", 1, false);
         registry.deactivateVaccineType(id);
 
-}
+        vm.expectRevert(VaccineRegistry.VaccineAlreadyInactive.selector);
+        registry.deactivateVaccineType(id);
+        vm.stopPrank();
+    }
+
+    function test_deactivateVaccineType_revert_notExists() public {
+        vm.prank(owner);
+        vm.expectRevert(VaccineRegistry.VaccineTypeNotFound.selector);
+        registry.deactivateVaccineType(99);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                     reactivateVaccineType
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_reactivateVaccineType_success() public {
+        vm.startPrank(owner);
+        uint16 id = registry.addVaccineType("X", "X", 1, false);
+        registry.deactivateVaccineType(id);
+        registry.reactivateVaccineType(id);
+        vm.stopPrank();
+
+        (, , , , bool active) = registry.getVaccineType(id);
+        assertTrue(active);
+    }
+
+    function test_reactivateVaccineType_revert_alreadyActive() public {
+        vm.startPrank(owner);
+        uint16 id = registry.addVaccineType("X", "X", 1, false);
+
+        vm.expectRevert(VaccineRegistry.VaccineAlreadyActive.selector);
+        registry.reactivateVaccineType(id);
+        vm.stopPrank();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                      isValidVaccination
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_isValidVaccination_validDoses() public {
+        vm.prank(owner);
+        uint16 id = registry.addVaccineType("DTaP", "Full", 5, false);
+
+        // Valid doses: 1 through 5
+        assertTrue(registry.isValidVaccination(id, 1));
+        assertTrue(registry.isValidVaccination(id, 3));
+        assertTrue(registry.isValidVaccination(id, 5));
+    }
+
+    function test_isValidVaccination_invalidDose_zero() public {
+        vm.prank(owner);
+        uint16 id = registry.addVaccineType("DTaP", "Full", 5, false);
+
+        // Dose 0 is invalid (1-indexed)
+        assertFalse(registry.isValidVaccination(id, 0));
+    }
+
+    function test_isValidVaccination_invalidDose_exceeds() public {
+        vm.prank(owner);
+        uint16 id = registry.addVaccineType("MMR", "Full", 2, false);
+
+        // Dose 3 exceeds maxDoses of 2
+        assertFalse(registry.isValidVaccination(id, 3));
+    }
+
+    function test_isValidVaccination_inactiveVaccine() public {
+        vm.startPrank(owner);
+        uint16 id = registry.addVaccineType("X", "X", 3, false);
+        registry.deactivateVaccineType(id);
+        vm.stopPrank();
+
+        // Deactivated vaccine should not be valid for new vaccinations
+        assertFalse(registry.isValidVaccination(id, 1));
+    }
+
+    function test_isValidVaccination_nonExistentVaccine() public view {
+        assertFalse(registry.isValidVaccination(999, 1));
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Event Verification
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_reactivateVaccineType_emitsEvent() public {
+        vm.startPrank(owner);
+        uint16 id = registry.addVaccineType("Polio", "Poliomyelitis", 4, false);
+        registry.deactivateVaccineType(id);
+
+        vm.expectEmit(true, false, false, false);
+        emit VaccineRegistry.VaccineTypeReactivated(id);
+        registry.reactivateVaccineType(id);
+
+        vm.stopPrank();
+    }
+
+    function test_deactivateVaccineType_emitsEvent_fullCheck() public {
+        vm.startPrank(owner);
+        uint16 id = registry.addVaccineType(
+            "HPV",
+            "Human Papillomavirus",
+            3,
+            false
+        );
+
+        vm.expectEmit(true, false, false, false);
+        emit VaccineRegistry.VaccineTypeDeactivated(id);
+        registry.deactivateVaccineType(id);
+
+        vm.stopPrank();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: View Function Reverts
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_getVaccineType_revert_nonExistentId() public {
+        vm.expectRevert(VaccineRegistry.VaccineTypeNotFound.selector);
+        registry.getVaccineType(999);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Dose Boundary
+    // ═══════════════════════════════════════════════════════════════════════
+
 }
