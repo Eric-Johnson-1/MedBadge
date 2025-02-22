@@ -344,5 +344,61 @@ contract RegistrarManagerTest is Test {
         // Owner hasn't changed yet
         assertEq(manager.owner(), owner);
 
-}
+        vm.prank(newOwner);
+        manager.acceptOwnership();
+
+        assertEq(manager.owner(), newOwner);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Duplicate State Changes
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_deactivateInstitution_alreadyInactive_reverts() public {
+        vm.startPrank(owner);
+        uint16 id = manager.registerInstitution("Hospital DI", instAdmin);
+        manager.deactivateInstitution(id);
+
+        vm.expectRevert(RegistrarManager.InstitutionAlreadyInactive.selector);
+        manager.deactivateInstitution(id);
+        vm.stopPrank();
+    }
+
+    function test_reactivateInstitution_alreadyActive_reverts() public {
+        vm.startPrank(owner);
+        uint16 id = manager.registerInstitution("Hospital RA", instAdmin);
+
+        vm.expectRevert(RegistrarManager.InstitutionAlreadyActive.selector);
+        manager.reactivateInstitution(id);
+        vm.stopPrank();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: View Functions
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_getRegistrarInstitution_unknownAddress() public view {
+        // Unknown address should return institutionId 0 (default)
+        uint16 id = manager.getRegistrarInstitution(address(0xDEAD));
+        assertEq(id, 0);
+    }
+
+    function test_registrarCount_afterRemoval() public {
+        vm.startPrank(owner);
+        uint16 id = manager.registerInstitution("Hospital Count", instAdmin);
+        manager.ownerAddRegistrar(registrar1, id);
+        manager.ownerAddRegistrar(registrar2, id);
+        vm.stopPrank();
+
+        // Both should be active
+        assertTrue(manager.isRegistrar(registrar1));
+        assertTrue(manager.isRegistrar(registrar2));
+
+        // Admin removes registrar2
+        vm.prank(instAdmin);
+        manager.removeRegistrar(registrar2, id);
+
+        assertFalse(manager.isRegistrar(registrar2));
+        assertTrue(manager.isRegistrar(registrar1)); // unaffected
+    }
 }
