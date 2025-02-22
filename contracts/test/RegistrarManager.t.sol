@@ -239,4 +239,110 @@ contract RegistrarManagerTest is Test {
         vm.stopPrank();
     }
 
+    function test_pause_revert_nonOwner() public {
+        vm.prank(nobody);
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "OwnableUnauthorizedAccount(address)",
+                nobody
+            )
+        );
+        manager.pause();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Owner Remove Registrar
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_ownerRemoveRegistrar() public {
+        vm.startPrank(owner);
+        uint16 id = manager.registerInstitution("Hospital RM", instAdmin);
+        manager.ownerAddRegistrar(registrar1, id);
+
+        // Owner can directly remove a registrar
+        manager.ownerRemoveRegistrar(registrar1, id);
+        vm.stopPrank();
+
+        assertFalse(manager.isRegistrar(registrar1));
+    }
+
+    function test_ownerRemoveRegistrar_nonOwner_reverts() public {
+        vm.prank(nobody);
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "OwnableUnauthorizedAccount(address)",
+                nobody
+            )
+        );
+        manager.ownerRemoveRegistrar(registrar1, 1);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Event Verification
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_deactivateInstitution_emitsEvent() public {
+        vm.startPrank(owner);
+        uint16 id = manager.registerInstitution("Hospital DE", instAdmin);
+
+        vm.expectEmit(true, false, false, false);
+        emit RegistrarManager.InstitutionDeactivated(id);
+        manager.deactivateInstitution(id);
+        vm.stopPrank();
+    }
+
+    function test_reactivateInstitution_emitsEvent() public {
+        vm.startPrank(owner);
+        uint16 id = manager.registerInstitution("Hospital RE", instAdmin);
+        manager.deactivateInstitution(id);
+
+        vm.expectEmit(true, false, false, false);
+        emit RegistrarManager.InstitutionReactivated(id);
+        manager.reactivateInstitution(id);
+        vm.stopPrank();
+    }
+
+    function test_updateInstitutionAdmin_emitsEvent() public {
+        vm.startPrank(owner);
+        uint16 id = manager.registerInstitution("Hospital UA", instAdmin);
+        address newAdmin = address(0x42);
+
+        vm.expectEmit(true, true, true, false);
+        emit RegistrarManager.InstitutionAdminUpdated(id, instAdmin, newAdmin);
+        manager.updateInstitutionAdmin(id, newAdmin);
+        vm.stopPrank();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Access Control
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_updateInstitutionAdmin_nonOwner_reverts() public {
+        vm.prank(owner);
+        uint16 id = manager.registerInstitution("Hospital AC", instAdmin);
+
+        vm.prank(nobody);
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "OwnableUnauthorizedAccount(address)",
+                nobody
+            )
+        );
+        manager.updateInstitutionAdmin(id, address(0x99));
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                   Edge Cases: Ownable2Step
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_ownable2Step_twoStepTransfer() public {
+        address newOwner = address(0x42);
+
+        vm.prank(owner);
+        manager.transferOwnership(newOwner);
+
+        // Owner hasn't changed yet
+        assertEq(manager.owner(), owner);
+
+}
 }
