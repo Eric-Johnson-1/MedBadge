@@ -119,5 +119,124 @@ contract RegistrarManagerTest is Test {
         vm.prank(owner);
         uint16 instId = manager.registerInstitution("Hospital", instAdmin);
 
-}
+        vm.prank(instAdmin);
+        manager.addRegistrar(registrar1, instId);
+
+        assertTrue(manager.isRegistrar(registrar1));
+    }
+
+    function test_institutionAdminRemoveRegistrar() public {
+        vm.prank(owner);
+        uint16 instId = manager.registerInstitution("Hospital", instAdmin);
+
+        vm.prank(instAdmin);
+        manager.addRegistrar(registrar1, instId);
+
+        vm.prank(instAdmin);
+        manager.removeRegistrar(registrar1, instId);
+
+        assertFalse(manager.isRegistrar(registrar1));
+    }
+
+    function test_addRegistrar_revert_nonAdmin() public {
+        vm.prank(owner);
+        uint16 instId = manager.registerInstitution("Hospital", instAdmin);
+
+        vm.prank(nobody);
+        vm.expectRevert(RegistrarManager.NotInstitutionAdmin.selector);
+        manager.addRegistrar(registrar1, instId);
+    }
+
+    function test_addRegistrar_revert_inactiveInstitution() public {
+        vm.startPrank(owner);
+        uint16 instId = manager.registerInstitution("Hospital", instAdmin);
+        manager.deactivateInstitution(instId);
+        vm.stopPrank();
+
+        vm.prank(instAdmin);
+        vm.expectRevert(RegistrarManager.InstitutionNotActive.selector);
+        manager.addRegistrar(registrar1, instId);
+    }
+
+    function test_addRegistrar_revert_alreadyActive() public {
+        vm.prank(owner);
+        uint16 instId = manager.registerInstitution("Hospital", instAdmin);
+
+        vm.startPrank(instAdmin);
+        manager.addRegistrar(registrar1, instId);
+
+        vm.expectRevert(RegistrarManager.RegistrarAlreadyActive.selector);
+        manager.addRegistrar(registrar1, instId);
+        vm.stopPrank();
+    }
+
+    function test_removeRegistrar_revert_wrongInstitution() public {
+        vm.startPrank(owner);
+        uint16 instId1 = manager.registerInstitution("Hospital A", instAdmin);
+        uint16 instId2 = manager.registerInstitution(
+            "Hospital B",
+            address(0x88)
+        );
+        vm.stopPrank();
+
+        vm.prank(instAdmin);
+        manager.addRegistrar(registrar1, instId1);
+
+        // Try removing registrar1 from instId2 (wrong institution)
+        vm.prank(address(0x88));
+        vm.expectRevert(RegistrarManager.RegistrarNotInInstitution.selector);
+        manager.removeRegistrar(registrar1, instId2);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                      Institution deactivation effects
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_isRegistrar_returnsFalse_whenInstitutionDeactivated() public {
+        vm.startPrank(owner);
+        uint16 instId = manager.registerInstitution("Hospital", instAdmin);
+        manager.ownerAddRegistrar(registrar1, instId);
+
+        assertTrue(manager.isRegistrar(registrar1));
+
+        manager.deactivateInstitution(instId);
+        vm.stopPrank();
+
+        // Registrar is still "active" internally, but institution is deactivated → isRegistrar returns false
+        assertFalse(manager.isRegistrar(registrar1));
+    }
+
+    function test_registrarCount_updates() public {
+        vm.prank(owner);
+        uint16 instId = manager.registerInstitution("Hospital", instAdmin);
+
+        vm.startPrank(instAdmin);
+        manager.addRegistrar(registrar1, instId);
+        manager.addRegistrar(registrar2, instId);
+        vm.stopPrank();
+
+        (, , , uint32 count) = manager.getInstitution(instId);
+        assertEq(count, 2);
+
+        vm.prank(instAdmin);
+        manager.removeRegistrar(registrar1, instId);
+
+        (, , , count) = manager.getInstitution(instId);
+        assertEq(count, 1);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //                          Pause
+    // ═══════════════════════════════════════════════════════════════════════
+
+    function test_pause_unpause() public {
+        vm.startPrank(owner);
+        manager.pause();
+        assertTrue(manager.paused());
+
+        manager.unpause();
+        assertFalse(manager.paused());
+        vm.stopPrank();
+    }
+
 }
