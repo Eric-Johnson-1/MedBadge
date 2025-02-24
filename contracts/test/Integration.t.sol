@@ -140,5 +140,64 @@ contract IntegrationTest is Test {
         vm.expectRevert(RegistrarManager.NotActiveRegistrar.selector);
         sbt.mintVaccination(patient1, 0, 1, 0, "ipfs://meta");
 
-}
+        // Registrar A is unaffected
+        vm.prank(registrarA);
+        sbt.mintVaccination(patient1, 0, 1, 0, "ipfs://meta");
+    }
+
+    /// @notice Test deactivating a vaccine type prevents new minting
+    function test_vaccineDeactivation_blocksMinting() public {
+        // Deactivate DTaP
+        vm.prank(owner);
+        registry.deactivateVaccineType(0);
+
+        // Minting DTaP should fail
+        vm.prank(registrarA);
+        vm.expectRevert(MedBadgeSBT.InvalidVaccineOrDose.selector);
+        sbt.mintVaccination(patient1, 0, 1, 0, "ipfs://meta");
+
+        // Minting MMR should still work
+        vm.prank(registrarA);
+        sbt.mintVaccination(patient1, 1, 1, 0, "ipfs://meta");
+    }
+
+    /// @notice Batch revoke scenario — simulating a vaccine recall
+    function test_vaccineRecall_batchRevoke() public {
+        // Mint 5 doses of COVID-19 for different patients
+        vm.startPrank(registrarA);
+        uint256[] memory tokens = new uint256[](5);
+        for (uint256 i = 0; i < 5; i++) {
+            address p = address(uint160(0x100 + i));
+            tokens[i] = sbt.mintVaccination(p, 2, 1, uint48(block.timestamp + 365 days), "ipfs://covid");
+        }
+        vm.stopPrank();
+
+        // Simulate a vaccine batch recall — owner batch revokes all
+        vm.prank(owner);
+        sbt.batchRevokeRecords(tokens, "Vaccine batch #XJ472 recalled by manufacturer");
+
+        // Verify all records are revoked
+        for (uint256 i = 0; i < 5; i++) {
+            assertFalse(sbt.isRecordValid(tokens[i]));
+            assertEq(sbt.revocationReason(tokens[i]), "Vaccine batch #XJ472 recalled by manufacturer");
+        }
+    }
+
+    /// @notice Emergency pause halts all operations
+    function test_emergencyPause() public {
+        vm.prank(owner);
+        manager.pause();
+
+        vm.prank(registrarA);
+        vm.expectRevert("MedBadgeSBT: paused");
+        sbt.mintVaccination(patient1, 0, 1, 0, "ipfs://meta");
+
+        // Unpause
+        vm.prank(owner);
+        manager.unpause();
+
+        // Now minting works again
+        vm.prank(registrarA);
+        sbt.mintVaccination(patient1, 0, 1, 0, "ipfs://meta");
+    }
 }
