@@ -68,5 +68,77 @@ contract IntegrationTest is Test {
 
         assertTrue(sbt.isRecordValid(token2));
 
+        // === Step 4: Verify record data from verifier's perspective ===
+        (uint16 vType, uint8 dose, uint48 ts, uint48 expTs, address reg, MedBadgeSBT.RecordStatus status) =
+            sbt.getRecord(token0);
+        assertEq(vType, 0); // DTaP
+        assertEq(dose, 1);
+        assertGt(ts, 0);
+        assertEq(expTs, 0); // No expiration
+        assertEq(reg, registrarA);
+        assertEq(uint8(status), uint8(MedBadgeSBT.RecordStatus.Active));
+
+        // === Step 5: Transfer must fail (SBT) ===
+        vm.prank(patient1);
+        vm.expectRevert(MedBadgeSBT.SBTTransferNotAllowed.selector);
+        sbt.transferFrom(patient1, patient2, token0);
+
+        // === Step 6: Registrar A realizes they entered wrong info → revoke ===
+        vm.prank(registrarA);
+        sbt.revokeRecord(token0, "Wrong vaccine type - should have been IPV");
+
+        assertFalse(sbt.isRecordValid(token0));
+
+        // === Step 7: Owner reinstates the record (upon review, it was correct after all) ===
+        vm.prank(owner);
+        sbt.reinstateRecord(token0);
+
+        assertTrue(sbt.isRecordValid(token0));
+
+        // === Step 8: COVID record expires ===
+        vm.warp(block.timestamp + 181 days);
+        assertFalse(sbt.isRecordValid(token2));
+
+        // === Step 9: Total supply check ===
+        assertEq(sbt.totalSupply(), 3);
+    }
+
+    /// @notice Test institution deactivation cascading effect
+    function test_institutionDeactivation_blocksRegistrars() public {
+        // Registrars can mint before deactivation
+        vm.prank(registrarA);
+        sbt.mintVaccination(patient1, 0, 1, 0, "ipfs://before");
+
+        // Owner deactivates the hospital
+        vm.prank(owner);
+        manager.deactivateInstitution(1);
+
+        // Registrars should now be blocked from minting
+        vm.prank(registrarA);
+        vm.expectRevert(RegistrarManager.NotActiveRegistrar.selector);
+        sbt.mintVaccination(patient1, 0, 2, 0, "ipfs://after");
+
+        // Owner reactivates
+        vm.prank(owner);
+        manager.reactivateInstitution(1);
+
+        // Registrars can mint again
+        vm.prank(registrarA);
+        sbt.mintVaccination(patient1, 0, 2, 0, "ipfs://restored");
+
+        assertEq(sbt.totalSupply(), 2);
+    }
+
+    /// @notice Test registrar removal stops their minting ability
+    function test_registrarRemoval_blocksMinting() public {
+        // Remove registrar B
+        vm.prank(hospitalAdmin);
+        manager.removeRegistrar(registrarB, 1);
+
+        // Registrar B can no longer mint
+        vm.prank(registrarB);
+        vm.expectRevert(RegistrarManager.NotActiveRegistrar.selector);
+        sbt.mintVaccination(patient1, 0, 1, 0, "ipfs://meta");
+
 }
 }
