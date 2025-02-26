@@ -60,5 +60,53 @@ contract MedBadgeSBTFuzzTest is Test {
 
         uint48 expiration = uint48(block.timestamp) + expirationOffset;
 
-}
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(address(0x99), dtapId, 1, expiration, "ipfs://fuzz");
+
+        (, , , uint48 exp, , ) = sbt.getRecord(tokenId);
+        assertEq(exp, expiration);
+    }
+
+    /// @notice Fuzz: SBT should NEVER be transferable regardless of addresses
+    function testFuzz_transferAlwaysReverts(address to) public {
+        vm.assume(to != address(0));
+
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(address(0x99), dtapId, 1, 0, "ipfs://fuzz");
+
+        vm.prank(address(0x99));
+        vm.expectRevert(MedBadgeSBT.SBTTransferNotAllowed.selector);
+        sbt.transferFrom(address(0x99), to, tokenId);
+    }
+
+    /// @notice Fuzz: locked() should always return true for any valid token
+    function testFuzz_alwaysLocked(uint8 dose) public {
+        vm.assume(dose >= 1 && dose <= 5);
+
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(address(0x99), dtapId, dose, 0, "ipfs://fuzz");
+
+        assertTrue(sbt.locked(tokenId));
+    }
+
+    /// @notice Fuzz: revoke then reinstate should restore Active status
+    function testFuzz_revokeAndReinstate(uint256 randomSeed) public {
+        vm.prank(registrar);
+        uint256 tokenId = sbt.mintVaccination(address(0x99), dtapId, 1, 0, "ipfs://fuzz");
+
+        // Build a reason string from the seed
+        string memory reason = string(abi.encodePacked("Reason:", vm.toString(randomSeed)));
+
+        vm.prank(registrar);
+        sbt.revokeRecord(tokenId, reason);
+
+        (, , , , , MedBadgeSBT.RecordStatus status) = sbt.getRecord(tokenId);
+        assertEq(uint8(status), uint8(MedBadgeSBT.RecordStatus.Revoked));
+
+        vm.prank(owner);
+        sbt.reinstateRecord(tokenId);
+
+        (, , , , , status) = sbt.getRecord(tokenId);
+        assertEq(uint8(status), uint8(MedBadgeSBT.RecordStatus.Active));
+    }
 }
