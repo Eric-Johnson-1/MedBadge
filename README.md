@@ -4,7 +4,6 @@ Blockchain-based vaccination record management system using Soulbound Tokens (ER
 
 ## Architecture
 
-Three-contract system:
 - **MedBadgeSBT** — ERC-721 + ERC-5192 soulbound vaccination tokens
 - **VaccineRegistry** — Vaccine type management and validation
 - **RegistrarManager** — Institution and registrar authorization
@@ -15,15 +14,23 @@ Three-contract system:
 - Foundry (forge, cast, anvil)
 - OpenZeppelin Contracts v5
 
-## Getting Started
+## Quick Start
 
 ```bash
-# Install dependencies
 bun install
-
-# Build contracts
 forge build
-
-# Run tests
 forge test -vvv
+```
+
+## Testing
+
+```bash
+# Unit tests
+forge test --match-contract MedBadgeSBTTest
+
+# Integration tests
+forge test --match-contract IntegrationTest
+
+# Fuzz tests
+forge test --match-contract FuzzTest
 ```
