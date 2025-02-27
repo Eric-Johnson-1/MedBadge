@@ -51,5 +51,53 @@ contract DeployMedBadge is Script {
 
         vm.stopBroadcast();
 
-}
+        // ─── 6. Log deployment summary ───────────────────────────────────
+        console.log("");
+        console.log("=== Deployment Summary ===");
+        console.log("VaccineRegistry:  ", address(vaccineRegistry));
+        console.log("RegistrarManager: ", address(registrarManager));
+        console.log("MedBadgeSBT:      ", address(medBadgeSBT));
+        console.log("Total vaccines:   ", vaccineRegistry.nextVaccineId());
+        console.log("==========================");
+    }
+
+    /// @dev Seeds the VaccineRegistry with CDC 2025 recommended immunization schedule
+    function _seedVaccineTypes(VaccineRegistry registry) internal {
+        // DTaP — Diphtheria, Tetanus, Acellular Pertussis (5 doses)
+        registry.addVaccineType("DTaP", "Diphtheria, Tetanus, Acellular Pertussis", 5, false);
+
+        // MMR — Measles, Mumps, Rubella (2 doses)
+        registry.addVaccineType("MMR", "Measles, Mumps, Rubella", 2, false);
+
+        // IPV — Inactivated Polio Vaccine (4 doses)
+        registry.addVaccineType("IPV", "Inactivated Polio Vaccine", 4, false);
+
+        // Hep B — Hepatitis B (3 doses)
+        registry.addVaccineType("HepB", "Hepatitis B", 3, false);
+
+        // Varicella — Chickenpox (2 doses)
+        registry.addVaccineType("Varicella", "Varicella (Chickenpox)", 2, false);
+
+        // COVID-19 — requires periodic boosters
+        registry.addVaccineType("COVID-19", "SARS-CoV-2 (COVID-19)", 5, true);
+
+        // Influenza — seasonal, requires annual booster
+        registry.addVaccineType("Influenza", "Influenza (Seasonal Flu)", 1, true);
+
+        // HPV — Human Papillomavirus (3 doses)
+        registry.addVaccineType("HPV", "Human Papillomavirus", 3, false);
+
+        console.log("Seeded", registry.nextVaccineId(), "vaccine types");
+    }
+
+    /// @dev Sets up an initial institution and registrar for testing purposes
+    function _setupTestData(RegistrarManager manager, address deployer) internal {
+        // Register a test institution with deployer as admin
+        uint16 instId = manager.registerInstitution("MedBadge Test Hospital", deployer);
+        console.log("Test institution registered with ID:", instId);
+
+        // Add deployer as a registrar for testing
+        manager.ownerAddRegistrar(deployer, instId);
+        console.log("Deployer added as test registrar");
+    }
 }
