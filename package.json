@@ -5,6 +5,7 @@
   "description": "Blockchain-based vaccination record management system using Soulbound Tokens (ERC-5192)",
   "scripts": {
     "contracts:build": "cd contracts && forge build",
-    "contracts:test": "cd contracts && forge test -vvv"
+    "contracts:test": "cd contracts && forge test -vvv",
+    "backend:dev": "cd backend && bun run dev"
   }
 }
