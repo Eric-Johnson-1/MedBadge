@@ -63,3 +63,50 @@ app.get("/", (c) =>
         },
     }),
 );
+
+// ─── 404 fallback ────────────────────────────────────────────────────────
+app.notFound((c) =>
+    c.json(
+        {
+            success: false,
+            error: "Not found",
+            timestamp: Date.now(),
+        },
+        404,
+    ),
+);
+
+// ─── Start server ────────────────────────────────────────────────────────
+console.log(`
+╔══════════════════════════════════════════════╗
+║          🛡️  MedBadge API v${version.padEnd(14)}      ║
+║                                              ║
+║  Port:    ${String(env.PORT).padEnd(35)}║
+║  Mode:    ${env.NODE_ENV.padEnd(35)}║
+║  Chain:   ${String(env.CHAIN_ID).padEnd(35)}║
+╚══════════════════════════════════════════════╝
+`);
+
+// ─── Graceful Shutdown ──────────────────────────────────────────────────
+function handleShutdown(signal: string) {
+    console.log(`\n[${signal}] Shutting down gracefully...`);
+    // Allow in-flight requests to complete (up to 10s)
+    setTimeout(() => {
+        console.log("[Shutdown] Force exit after timeout");
+        process.exit(0);
+    }, 10_000);
+    // Signal Bun to stop accepting new connections
+    process.exit(0);
+}
+
+process.on("SIGTERM", () => handleShutdown("SIGTERM"));
+process.on("SIGINT", () => handleShutdown("SIGINT"));
+
+export default {
+    port: env.PORT,
+    fetch: app.fetch,
+};
+
+/** Export version for health checks */
+export { version };
+
