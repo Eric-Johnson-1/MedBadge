@@ -142,3 +142,154 @@
   font-size: 2.5rem;
   margin-bottom: 0.25rem;
 }
+
+.badgeVaccine {
+  font-size: 1.75rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #0d8be0, #14b8a6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.badgeDose {
+  color: var(--gray-400);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.badgeStatus {
+  margin-top: 0.25rem;
+  color: var(--success);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ─── Sections ────────────────────────────────────────────────────────── */
+.section {
+  padding: 5rem 0;
+}
+
+.sectionTitle {
+  text-align: center;
+  margin-bottom: 3rem;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  color: var(--gray-50);
+}
+
+/* Feature Cards */
+.featureCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.featureIcon {
+  font-size: 2rem;
+  margin-bottom: 0.25rem;
+}
+
+.featureCard h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.featureCard p {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+/* How It Works Steps */
+.steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.step {
+  flex: 1;
+  max-width: 280px;
+  text-align: center;
+}
+
+.stepNumber {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: white;
+  margin: 0 auto 1rem;
+}
+
+.step h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.step p {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.stepDivider {
+  width: 60px;
+  height: 2px;
+  background: var(--gray-700);
+  margin-top: 24px;
+  flex-shrink: 0;
+}
+
+/* ─── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    gap: 2rem;
+    min-height: auto;
+    padding-top: 3rem;
+  }
+
+  .heroContent {
+    max-width: 100%;
+  }
+
+  .heroSubtitle {
+    max-width: 100%;
+  }
+
+  .heroActions {
+    justify-content: center;
+  }
+
+  .heroVisual {
+    order: -1;
+  }
+
+  .badgePreview {
+    width: 200px;
+    height: 200px;
+  }
+
+  .badgeVaccine {
+    font-size: 1.25rem;
+  }
+
+  .steps {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .stepDivider {
+    width: 2px;
+    height: 40px;
+    margin: 0;
+  }
+}
