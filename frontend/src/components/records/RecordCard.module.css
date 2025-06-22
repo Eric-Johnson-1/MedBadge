@@ -1,0 +1,59 @@
+/* RecordCard component styles */
+.recordCard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.recordHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tokenId {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.recordBody {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+}
+
+.recordDetail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.recordLabel {
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+}
+
+.recordValue {
+    font-size: 0.9375rem;
+    color: var(--gray-200);
+    font-weight: 500;
+}
+
+.revocationReason {
+    padding: 0.625rem;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: var(--radius-md);
+    font-size: 0.8125rem;
+    color: var(--danger);
+}
+
+@media (max-width: 768px) {
+    .recordBody {
+        grid-template-columns: 1fr;
+    }
+}
