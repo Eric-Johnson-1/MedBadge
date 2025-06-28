@@ -4,16 +4,9 @@ Blockchain-based vaccination record management system using Soulbound Tokens (ER
 
 ## Architecture
 
-- **MedBadgeSBT** — ERC-721 + ERC-5192 soulbound vaccination tokens
-- **VaccineRegistry** — Vaccine type management and validation
-- **RegistrarManager** — Institution and registrar authorization
-- **Backend API** — Hono + Bun edge-ready REST API
-
-## Tech Stack
-
-- Solidity ^0.8.20 + Foundry
-- Hono + Bun (Backend)
-- OpenZeppelin Contracts v5
+- **Contracts** — ERC-721 + ERC-5192 soulbound vaccination tokens (Foundry)
+- **Backend** — Hono + Bun edge-ready REST API
+- **Frontend** — Next.js 15 + wagmi + RainbowKit
 
 ## Quick Start
 
@@ -25,4 +18,7 @@ forge build && forge test -vvv
 
 # Backend
 cd backend && bun run dev
+
+# Frontend
+cd frontend && bun run dev
 ```
