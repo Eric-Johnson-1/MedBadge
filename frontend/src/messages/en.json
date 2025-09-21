@@ -1,0 +1,95 @@
+{
+    "nav": {
+        "home": "Home",
+        "records": "My Records",
+        "verify": "Verify",
+        "registrar": "Registrar Portal"
+    },
+    "hero": {
+        "title": "Your Health, On-Chain.",
+        "subtitle": "MedBadge transforms vaccination records into tamper-proof Soulbound Tokens on Base, giving you verifiable ownership of your health data.",
+        "connectWallet": "Connect Wallet",
+        "viewRecords": "View My Records",
+        "learnMore": "Learn More"
+    },
+    "features": {
+        "soulbound": {
+            "title": "Soulbound & Immutable",
+            "description": "Non-transferable tokens permanently bound to your identity. No one can fake, steal, or modify your vaccination history."
+        },
+        "privacy": {
+            "title": "Self-Sovereign Data",
+            "description": "Your sensitive health data is encrypted with your wallet key. Only you can grant access — true data ownership."
+        },
+        "dynamic": {
+            "title": "Dynamic Visual Badges",
+            "description": "Beautiful, auto-updating badges that change daily. Prove your vaccination status with a quick visual check."
+        },
+        "compliance": {
+            "title": "GDPR Compliant",
+            "description": "Right to erasure baked in. Revoke your key and unpin from IPFS — your data becomes permanently inaccessible."
+        }
+    },
+    "stats": {
+        "title": "MedBadge by the Numbers",
+        "totalRecords": "Records Issued",
+        "totalUsers": "Unique Users",
+        "totalInstitutions": "Institutions",
+        "totalVaccines": "Vaccine Types"
+    },
+    "records": {
+        "title": "My Vaccination Records",
+        "empty": "No vaccination records found for your wallet.",
+        "connectPrompt": "Connect your wallet to view your vaccination records.",
+        "status": {
+            "active": "Active",
+            "revoked": "Revoked",
+            "expired": "Expired"
+        },
+        "details": {
+            "dose": "Dose",
+            "of": "of",
+            "vaccinated": "Vaccinated",
+            "expires": "Expires",
+            "registrar": "Issued by",
+            "tokenId": "Token ID"
+        },
+        "filters": {
+            "all": "All Records",
+            "active": "Active Only",
+            "revoked": "Revoked Only"
+        }
+    },
+    "level": {
+        "title": "Your MedBadge Level",
+        "points": "points",
+        "discount": "Discount",
+        "nextLevel": "Next Level",
+        "maxLevel": "Maximum Level Reached!",
+        "progress": "Progress"
+    },
+    "verify": {
+        "title": "Verify a Record",
+        "description": "Enter a token ID to verify a vaccination record on-chain.",
+        "inputPlaceholder": "Enter Token ID",
+        "button": "Verify",
+        "valid": "✅ This record is valid and active.",
+        "invalid": "❌ This record is invalid or revoked.",
+        "notFound": "Record not found."
+    },
+    "common": {
+        "loading": "Loading...",
+        "error": "Something went wrong",
+        "retry": "Try Again",
+        "noData": "No data available"
+    },
+    "footer": {
+        "description": "Blockchain-based vaccination record management, built on Base.",
+        "links": "Quick Links",
+        "resources": "Resources",
+        "docs": "Documentation",
+        "github": "GitHub",
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Service"
+    }
+}
