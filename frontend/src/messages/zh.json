@@ -1,0 +1,95 @@
+{
+    "nav": {
+        "home": "首页",
+        "records": "我的记录",
+        "verify": "验证",
+        "registrar": "接种机构入口"
+    },
+    "hero": {
+        "title": "你的健康，链上守护。",
+        "subtitle": "MedBadge 将疫苗接种记录转化为部署在 Base 链上的防篡改灵魂绑定代币（SBT），赋予你对健康数据的可验证所有权。",
+        "connectWallet": "连接钱包",
+        "viewRecords": "查看我的记录",
+        "learnMore": "了解更多"
+    },
+    "features": {
+        "soulbound": {
+            "title": "灵魂绑定，不可篡改",
+            "description": "不可转让的代币永久绑定到你的身份。任何人都无法伪造、窃取或修改你的疫苗接种记录。"
+        },
+        "privacy": {
+            "title": "自主数据主权",
+            "description": "你的敏感健康数据使用你的钱包密钥加密。只有你能授予访问权限——真正的数据所有权。"
+        },
+        "dynamic": {
+            "title": "动态可视徽章",
+            "description": "精美且每日自动更新的徽章。通过快速的视觉检查即可证明你的疫苗接种状态。"
+        },
+        "compliance": {
+            "title": "符合 GDPR 规范",
+            "description": "内建被遗忘权。撤销你的密钥并从 IPFS 取消固定——你的数据将变得永久不可访问。"
+        }
+    },
+    "stats": {
+        "title": "MedBadge 数据概览",
+        "totalRecords": "已发放记录",
+        "totalUsers": "注册用户",
+        "totalInstitutions": "接种机构",
+        "totalVaccines": "疫苗种类"
+    },
+    "records": {
+        "title": "我的疫苗接种记录",
+        "empty": "未找到与您钱包关联的疫苗接种记录。",
+        "connectPrompt": "连接钱包以查看您的疫苗接种记录。",
+        "status": {
+            "active": "有效",
+            "revoked": "已撤销",
+            "expired": "已过期"
+        },
+        "details": {
+            "dose": "剂次",
+            "of": "/",
+            "vaccinated": "接种日期",
+            "expires": "有效期至",
+            "registrar": "接种机构",
+            "tokenId": "Token ID"
+        },
+        "filters": {
+            "all": "全部记录",
+            "active": "仅有效",
+            "revoked": "仅已撤销"
+        }
+    },
+    "level": {
+        "title": "你的 MedBadge 等级",
+        "points": "积分",
+        "discount": "折扣",
+        "nextLevel": "下一级",
+        "maxLevel": "已达最高等级！",
+        "progress": "进度"
+    },
+    "verify": {
+        "title": "验证记录",
+        "description": "输入 Token ID 以在链上验证疫苗接种记录。",
+        "inputPlaceholder": "输入 Token ID",
+        "button": "验证",
+        "valid": "✅ 此记录有效且处于活跃状态。",
+        "invalid": "❌ 此记录无效或已被撤销。",
+        "notFound": "未找到该记录。"
+    },
+    "common": {
+        "loading": "加载中...",
+        "error": "出现了一些问题",
+        "retry": "重试",
+        "noData": "暂无数据"
+    },
+    "footer": {
+        "description": "基于区块链的疫苗接种记录管理系统，构建于 Base 链上。",
+        "links": "快速链接",
+        "resources": "资源",
+        "docs": "文档",
+        "github": "GitHub",
+        "privacy": "隐私政策",
+        "terms": "服务条款"
+    }
+}
