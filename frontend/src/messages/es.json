@@ -1,0 +1,95 @@
+{
+    "nav": {
+        "home": "Inicio",
+        "records": "Mis Registros",
+        "verify": "Verificar",
+        "registrar": "Portal de Registro"
+    },
+    "hero": {
+        "title": "Tu Salud, On-Chain.",
+        "subtitle": "MedBadge transforma los registros de vacunación en Tokens Soulbound a prueba de manipulaciones en Base, otorgándote propiedad verificable de tus datos de salud.",
+        "connectWallet": "Conectar Billetera",
+        "viewRecords": "Ver Mis Registros",
+        "learnMore": "Más Información"
+    },
+    "features": {
+        "soulbound": {
+            "title": "Soulbound e Inmutable",
+            "description": "Tokens no transferibles vinculados permanentemente a tu identidad. Nadie puede falsificar, robar ni modificar tu historial de vacunación."
+        },
+        "privacy": {
+            "title": "Datos Auto-Soberanos",
+            "description": "Tus datos de salud sensibles están encriptados con tu clave de billetera. Solo tú puedes otorgar acceso — verdadera propiedad de datos."
+        },
+        "dynamic": {
+            "title": "Insignias Visuales Dinámicas",
+            "description": "Insignias hermosas que se actualizan automáticamente a diario. Demuestra tu estado de vacunación con una verificación visual rápida."
+        },
+        "compliance": {
+            "title": "Cumple con GDPR",
+            "description": "Derecho al olvido incorporado. Revoca tu clave y desancla de IPFS — tus datos se vuelven permanentemente inaccesibles."
+        }
+    },
+    "stats": {
+        "title": "MedBadge en Números",
+        "totalRecords": "Registros Emitidos",
+        "totalUsers": "Usuarios Únicos",
+        "totalInstitutions": "Instituciones",
+        "totalVaccines": "Tipos de Vacunas"
+    },
+    "records": {
+        "title": "Mis Registros de Vacunación",
+        "empty": "No se encontraron registros de vacunación para tu billetera.",
+        "connectPrompt": "Conecta tu billetera para ver tus registros de vacunación.",
+        "status": {
+            "active": "Activo",
+            "revoked": "Revocado",
+            "expired": "Expirado"
+        },
+        "details": {
+            "dose": "Dosis",
+            "of": "de",
+            "vaccinated": "Vacunado",
+            "expires": "Expira",
+            "registrar": "Emitido por",
+            "tokenId": "Token ID"
+        },
+        "filters": {
+            "all": "Todos los Registros",
+            "active": "Solo Activos",
+            "revoked": "Solo Revocados"
+        }
+    },
+    "level": {
+        "title": "Tu Nivel MedBadge",
+        "points": "puntos",
+        "discount": "Descuento",
+        "nextLevel": "Siguiente Nivel",
+        "maxLevel": "¡Nivel Máximo Alcanzado!",
+        "progress": "Progreso"
+    },
+    "verify": {
+        "title": "Verificar un Registro",
+        "description": "Ingresa un Token ID para verificar un registro de vacunación on-chain.",
+        "inputPlaceholder": "Ingresa Token ID",
+        "button": "Verificar",
+        "valid": "✅ Este registro es válido y está activo.",
+        "invalid": "❌ Este registro es inválido o fue revocado.",
+        "notFound": "Registro no encontrado."
+    },
+    "common": {
+        "loading": "Cargando...",
+        "error": "Algo salió mal",
+        "retry": "Reintentar",
+        "noData": "Sin datos disponibles"
+    },
+    "footer": {
+        "description": "Gestión de registros de vacunación basada en blockchain, construida sobre Base.",
+        "links": "Enlaces Rápidos",
+        "resources": "Recursos",
+        "docs": "Documentación",
+        "github": "GitHub",
+        "privacy": "Política de Privacidad",
+        "terms": "Términos de Servicio"
+    }
+}

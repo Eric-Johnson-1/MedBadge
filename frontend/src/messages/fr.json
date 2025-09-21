@@ -1,0 +1,95 @@
+{
+    "nav": {
+        "home": "Accueil",
+        "records": "Mes Dossiers",
+        "verify": "Vérifier",
+        "registrar": "Portail Registraire"
+    },
+    "hero": {
+        "title": "Votre Santé, On-Chain.",
+        "subtitle": "MedBadge transforme les registres de vaccination en jetons Soulbound infalsifiables sur Base, vous offrant la propriété vérifiable de vos données de santé.",
+        "connectWallet": "Connecter le Portefeuille",
+        "viewRecords": "Voir Mes Dossiers",
+        "learnMore": "En Savoir Plus"
+    },
+    "features": {
+        "soulbound": {
+            "title": "Soulbound et Immuable",
+            "description": "Des jetons non transférables liés en permanence à votre identité. Personne ne peut falsifier, voler ou modifier votre historique vaccinal."
+        },
+        "privacy": {
+            "title": "Données Auto-Souveraines",
+            "description": "Vos données de santé sensibles sont chiffrées avec votre clé de portefeuille. Vous seul pouvez accorder l'accès — une véritable propriété des données."
+        },
+        "dynamic": {
+            "title": "Badges Visuels Dynamiques",
+            "description": "De magnifiques badges qui se mettent à jour automatiquement chaque jour. Prouvez votre statut vaccinal d'un simple coup d'œil."
+        },
+        "compliance": {
+            "title": "Conforme au RGPD",
+            "description": "Droit à l'effacement intégré. Révoquez votre clé et désépinglez de l'IPFS — vos données deviennent définitivement inaccessibles."
+        }
+    },
+    "stats": {
+        "title": "MedBadge en Chiffres",
+        "totalRecords": "Dossiers Émis",
+        "totalUsers": "Utilisateurs Uniques",
+        "totalInstitutions": "Institutions",
+        "totalVaccines": "Types de Vaccins"
+    },
+    "records": {
+        "title": "Mes Dossiers de Vaccination",
+        "empty": "Aucun dossier de vaccination trouvé pour votre portefeuille.",
+        "connectPrompt": "Connectez votre portefeuille pour voir vos dossiers de vaccination.",
+        "status": {
+            "active": "Actif",
+            "revoked": "Révoqué",
+            "expired": "Expiré"
+        },
+        "details": {
+            "dose": "Dose",
+            "of": "sur",
+            "vaccinated": "Vacciné",
+            "expires": "Expire",
+            "registrar": "Émis par",
+            "tokenId": "Token ID"
+        },
+        "filters": {
+            "all": "Tous les Dossiers",
+            "active": "Actifs Uniquement",
+            "revoked": "Révoqués Uniquement"
+        }
+    },
+    "level": {
+        "title": "Votre Niveau MedBadge",
+        "points": "points",
+        "discount": "Réduction",
+        "nextLevel": "Niveau Suivant",
+        "maxLevel": "Niveau Maximum Atteint !",
+        "progress": "Progrès"
+    },
+    "verify": {
+        "title": "Vérifier un Dossier",
+        "description": "Entrez un Token ID pour vérifier un dossier de vaccination on-chain.",
+        "inputPlaceholder": "Entrer le Token ID",
+        "button": "Vérifier",
+        "valid": "✅ Ce dossier est valide et actif.",
+        "invalid": "❌ Ce dossier est invalide ou a été révoqué.",
+        "notFound": "Dossier non trouvé."
+    },
+    "common": {
+        "loading": "Chargement...",
+        "error": "Une erreur est survenue",
+        "retry": "Réessayer",
+        "noData": "Aucune donnée disponible"
+    },
+    "footer": {
+        "description": "Gestion des dossiers de vaccination basée sur la blockchain, construite sur Base.",
+        "links": "Liens Rapides",
+        "resources": "Ressources",
+        "docs": "Documentation",
+        "github": "GitHub",
+        "privacy": "Politique de Confidentialité",
+        "terms": "Conditions d'Utilisation"
+    }
+}

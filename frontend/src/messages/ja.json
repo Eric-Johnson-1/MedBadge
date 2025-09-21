@@ -1,0 +1,95 @@
+{
+    "nav": {
+        "home": "ホーム",
+        "records": "マイ記録",
+        "verify": "検証",
+        "registrar": "登録者ポータル"
+    },
+    "hero": {
+        "title": "あなたの健康を、オンチェーンで。",
+        "subtitle": "MedBadgeはワクチン接種記録を改ざん防止のSoulbound TokenとしてBase上に変換し、健康データの検証可能な所有権を提供します。",
+        "connectWallet": "ウォレット接続",
+        "viewRecords": "記録を見る",
+        "learnMore": "詳しく見る"
+    },
+    "features": {
+        "soulbound": {
+            "title": "Soulbound & 不変",
+            "description": "あなたのアイデンティティに永久的に紐づく、譲渡不可能なトークン。誰もあなたのワクチン接種履歴を偽造、盗用、改ざんできません。"
+        },
+        "privacy": {
+            "title": "自己主権型データ",
+            "description": "機密性の高い健康データはウォレットキーで暗号化されます。アクセスを許可できるのはあなただけ — 真のデータ所有権。"
+        },
+        "dynamic": {
+            "title": "ダイナミック・ビジュアルバッジ",
+            "description": "毎日自動更新される美しいバッジ。クイック・ビジュアルチェックでワクチン接種状況を証明できます。"
+        },
+        "compliance": {
+            "title": "GDPR準拠",
+            "description": "忘れられる権利を内蔵。キーを取り消してIPFSからアンピンすると、データは永久にアクセス不能になります。"
+        }
+    },
+    "stats": {
+        "title": "MedBadge統計情報",
+        "totalRecords": "発行済み記録",
+        "totalUsers": "ユニークユーザー",
+        "totalInstitutions": "機関数",
+        "totalVaccines": "ワクチン種類"
+    },
+    "records": {
+        "title": "マイワクチン接種記録",
+        "empty": "お使いのウォレットに関連するワクチン接種記録が見つかりません。",
+        "connectPrompt": "ウォレットを接続してワクチン接種記録を確認してください。",
+        "status": {
+            "active": "有効",
+            "revoked": "取消済",
+            "expired": "期限切れ"
+        },
+        "details": {
+            "dose": "回目",
+            "of": "/",
+            "vaccinated": "接種日",
+            "expires": "有効期限",
+            "registrar": "発行元",
+            "tokenId": "トークンID"
+        },
+        "filters": {
+            "all": "すべての記録",
+            "active": "有効のみ",
+            "revoked": "取消済のみ"
+        }
+    },
+    "level": {
+        "title": "あなたのMedBadgeレベル",
+        "points": "ポイント",
+        "discount": "割引",
+        "nextLevel": "次のレベル",
+        "maxLevel": "最高レベル達成！",
+        "progress": "進捗"
+    },
+    "verify": {
+        "title": "記録を検証",
+        "description": "トークンIDを入力してオンチェーンでワクチン接種記録を検証します。",
+        "inputPlaceholder": "トークンIDを入力",
+        "button": "検証する",
+        "valid": "✅ この記録は有効でアクティブです。",
+        "invalid": "❌ この記録は無効または取り消されています。",
+        "notFound": "記録が見つかりません。"
+    },
+    "common": {
+        "loading": "読み込み中...",
+        "error": "エラーが発生しました",
+        "retry": "再試行",
+        "noData": "データがありません"
+    },
+    "footer": {
+        "description": "Base上に構築されたブロックチェーンベースのワクチン接種記録管理システム。",
+        "links": "クイックリンク",
+        "resources": "リソース",
+        "docs": "ドキュメント",
+        "github": "GitHub",
+        "privacy": "プライバシーポリシー",
+        "terms": "利用規約"
+    }
+}

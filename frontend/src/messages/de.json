@@ -1,0 +1,95 @@
+{
+    "nav": {
+        "home": "Startseite",
+        "records": "Meine Einträge",
+        "verify": "Verifizieren",
+        "registrar": "Registrar-Portal"
+    },
+    "hero": {
+        "title": "Ihre Gesundheit, On-Chain.",
+        "subtitle": "MedBadge verwandelt Impfnachweise in manipulationssichere Soulbound Tokens auf Base und gibt Ihnen verifizierbare Kontrolle über Ihre Gesundheitsdaten.",
+        "connectWallet": "Wallet verbinden",
+        "viewRecords": "Meine Einträge ansehen",
+        "learnMore": "Mehr erfahren"
+    },
+    "features": {
+        "soulbound": {
+            "title": "Soulbound & Unveränderlich",
+            "description": "Nicht übertragbare Token, die dauerhaft an Ihre Identität gebunden sind. Niemand kann Ihre Impfhistorie fälschen, stehlen oder verändern."
+        },
+        "privacy": {
+            "title": "Selbstbestimmte Daten",
+            "description": "Ihre sensiblen Gesundheitsdaten werden mit Ihrem Wallet-Schlüssel verschlüsselt. Nur Sie können den Zugang gewähren — echte Datensouveränität."
+        },
+        "dynamic": {
+            "title": "Dynamische visuelle Badges",
+            "description": "Wunderschöne, sich täglich aktualisierende Badges. Weisen Sie Ihren Impfstatus mit einer schnellen visuellen Prüfung nach."
+        },
+        "compliance": {
+            "title": "DSGVO-konform",
+            "description": "Recht auf Löschung integriert. Widerrufen Sie Ihren Schlüssel und lösen Sie die IPFS-Verankerung — Ihre Daten werden dauerhaft unzugänglich."
+        }
+    },
+    "stats": {
+        "title": "MedBadge in Zahlen",
+        "totalRecords": "Ausgestellte Einträge",
+        "totalUsers": "Eindeutige Nutzer",
+        "totalInstitutions": "Institutionen",
+        "totalVaccines": "Impfstofftypen"
+    },
+    "records": {
+        "title": "Meine Impfnachweise",
+        "empty": "Keine Impfnachweise für Ihr Wallet gefunden.",
+        "connectPrompt": "Verbinden Sie Ihr Wallet, um Ihre Impfnachweise einzusehen.",
+        "status": {
+            "active": "Aktiv",
+            "revoked": "Widerrufen",
+            "expired": "Abgelaufen"
+        },
+        "details": {
+            "dose": "Dosis",
+            "of": "von",
+            "vaccinated": "Geimpft",
+            "expires": "Gültig bis",
+            "registrar": "Ausgestellt von",
+            "tokenId": "Token ID"
+        },
+        "filters": {
+            "all": "Alle Einträge",
+            "active": "Nur Aktive",
+            "revoked": "Nur Widerrufene"
+        }
+    },
+    "level": {
+        "title": "Ihr MedBadge-Level",
+        "points": "Punkte",
+        "discount": "Rabatt",
+        "nextLevel": "Nächstes Level",
+        "maxLevel": "Maximales Level erreicht!",
+        "progress": "Fortschritt"
+    },
+    "verify": {
+        "title": "Eintrag verifizieren",
+        "description": "Geben Sie eine Token ID ein, um einen Impfnachweis on-chain zu verifizieren.",
+        "inputPlaceholder": "Token ID eingeben",
+        "button": "Verifizieren",
+        "valid": "✅ Dieser Eintrag ist gültig und aktiv.",
+        "invalid": "❌ Dieser Eintrag ist ungültig oder wurde widerrufen.",
+        "notFound": "Eintrag nicht gefunden."
+    },
+    "common": {
+        "loading": "Laden...",
+        "error": "Ein Fehler ist aufgetreten",
+        "retry": "Erneut versuchen",
+        "noData": "Keine Daten verfügbar"
+    },
+    "footer": {
+        "description": "Blockchain-basierte Verwaltung von Impfnachweisen, aufgebaut auf Base.",
+        "links": "Schnelllinks",
+        "resources": "Ressourcen",
+        "docs": "Dokumentation",
+        "github": "GitHub",
+        "privacy": "Datenschutzrichtlinie",
+        "terms": "Nutzungsbedingungen"
+    }
+}
