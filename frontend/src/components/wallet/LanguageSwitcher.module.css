@@ -1,0 +1,134 @@
+/* LanguageSwitcher — international dropdown styles */
+
+.wrapper {
+  position: relative;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  background: var(--surface-glass);
+  border: 1px solid var(--surface-glass-border);
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(8px);
+  color: var(--gray-300);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.trigger:hover {
+  color: var(--gray-100);
+  background: var(--surface-hover);
+  border-color: var(--primary-500);
+}
+
+.globeIcon {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.currentLabel {
+  line-height: 1;
+}
+
+.chevron {
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+  opacity: 0.5;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* Dropdown panel */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: 220px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  padding: 0.375rem;
+  animation: dropdownFadeIn 0.15s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--gray-300);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: left;
+}
+
+.option:hover {
+  background: var(--surface-hover);
+  color: var(--gray-100);
+}
+
+.option.active {
+  background: rgba(var(--primary-rgb, 0, 200, 150), 0.12);
+  color: var(--primary-400);
+}
+
+.nativeName {
+  font-weight: 500;
+  flex: 1;
+}
+
+.englishName {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+  font-weight: 400;
+}
+
+.checkIcon {
+  flex-shrink: 0;
+  color: var(--primary-400);
+}
+
+/* Scrollbar styling for the dropdown */
+.dropdown::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dropdown::-webkit-scrollbar-thumb {
+  background: var(--gray-600);
+  border-radius: 2px;
+}
