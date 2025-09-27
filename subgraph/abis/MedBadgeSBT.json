@@ -1,0 +1,73 @@
+[
+    {
+        "anonymous": false,
+        "inputs": [
+            { "indexed": true, "name": "tokenId", "type": "uint256" },
+            { "indexed": true, "name": "vaccinee", "type": "address" },
+            { "indexed": false, "name": "vaccineTypeId", "type": "uint16" },
+            { "indexed": false, "name": "dose", "type": "uint8" },
+            { "indexed": false, "name": "timestamp", "type": "uint48" },
+            { "indexed": true, "name": "registrar", "type": "address" }
+        ],
+        "name": "VaccinationMinted",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            { "indexed": true, "name": "tokenId", "type": "uint256" },
+            { "indexed": true, "name": "revokedBy", "type": "address" },
+            { "indexed": false, "name": "reason", "type": "string" }
+        ],
+        "name": "RecordRevoked",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            { "indexed": true, "name": "tokenId", "type": "uint256" },
+            { "indexed": true, "name": "reinstatedBy", "type": "address" }
+        ],
+        "name": "RecordReinstated",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            { "indexed": true, "name": "from", "type": "address" },
+            { "indexed": true, "name": "to", "type": "address" },
+            { "indexed": true, "name": "tokenId", "type": "uint256" }
+        ],
+        "name": "Transfer",
+        "type": "event"
+    },
+    {
+        "anonymous": false,
+        "inputs": [
+            { "indexed": true, "name": "tokenId", "type": "uint256" }
+        ],
+        "name": "Locked",
+        "type": "event"
+    },
+    {
+        "inputs": [{ "name": "tokenId", "type": "uint256" }],
+        "name": "getRecord",
+        "outputs": [
+            { "name": "vaccineTypeId", "type": "uint16" },
+            { "name": "dose", "type": "uint8" },
+            { "name": "timestamp", "type": "uint48" },
+            { "name": "expirationTimestamp", "type": "uint48" },
+            { "name": "registrar", "type": "address" },
+            { "name": "status", "type": "uint8" }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [{ "name": "tokenId", "type": "uint256" }],
+        "name": "tokenURI",
+        "outputs": [{ "name": "", "type": "string" }],
+        "stateMutability": "view",
+        "type": "function"
+    }
+]
