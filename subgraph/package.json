@@ -1,0 +1,14 @@
+{
+  "name": "medbadge-subgraph",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MedBadge Subgraph — The Graph indexer for vaccination SBT events",
+  "scripts": {
+    "codegen": "graph codegen",
+    "build": "graph build"
+  },
+  "dependencies": {
+    "@graphprotocol/graph-cli": "^0.92.0",
+    "@graphprotocol/graph-ts": "^0.36.0"
+  }
+}
