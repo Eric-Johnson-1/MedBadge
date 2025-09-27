@@ -1,0 +1,88 @@
+# MedBadge Subgraph — GraphQL Schema
+# Indexes VaccinationMinted, RecordRevoked, RecordReinstated, Transfer events
+# from the MedBadgeSBT contract for efficient off-chain querying.
+
+"""
+Global statistics singleton — always ID "global".
+Note: totalInstitutions and totalVaccineTypes default to 0 because
+RegistrarManager and VaccineRegistry events are not yet indexed.
+To populate these, add their contracts as additional dataSources
+in subgraph.yaml with corresponding event handlers.
+"""
+type MedBadgeStats @entity {
+  id: ID!
+  totalRecords: BigInt!
+  totalUsers: BigInt!
+  "Reserved — requires RegistrarManager data source to populate"
+  totalInstitutions: BigInt!
+  "Reserved — requires VaccineRegistry data source to populate"
+  totalVaccineTypes: BigInt!
+  lastUpdatedBlock: BigInt!
+  lastUpdatedTimestamp: BigInt!
+}
+
+"""
+Vaccination record entity — indexed from VaccinationMinted event.
+Tracks status changes via RecordRevoked and RecordReinstated events.
+"""
+type VaccinationRecord @entity {
+  id: ID!
+  tokenId: BigInt!
+  vaccinee: User!
+  vaccineTypeId: Int!
+  dose: Int!
+  timestamp: BigInt!
+  expirationTimestamp: BigInt!
+  registrar: Bytes!
+  status: RecordStatus!
+  metadataURI: String!
+  revocationReason: String
+  mintBlockNumber: BigInt!
+  mintTransactionHash: Bytes!
+}
+
+"""
+User entity — represents a unique wallet address that holds SBTs.
+Derived from Transfer events (to address).
+"""
+type User @entity {
+  id: ID!
+  address: Bytes!
+  records: [VaccinationRecord!]! @derivedFrom(field: "vaccinee")
+  recordCount: BigInt!
+  firstMintTimestamp: BigInt!
+  lastMintTimestamp: BigInt!
+}
+
+"""
+Record status enum — mirrors on-chain RecordStatus
+"""
+enum RecordStatus {
+  Active
+  Revoked
+}
+
+"""
+Revocation event entity — audit trail for revocations.
+"""
+type RevocationEvent @entity(immutable: true) {
+  id: ID!
+  tokenId: BigInt!
+  revokedBy: Bytes!
+  reason: String!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+"""
+Reinstatement event entity — audit trail for reinstatements.
+"""
+type ReinstatementEvent @entity(immutable: true) {
+  id: ID!
+  tokenId: BigInt!
+  reinstatedBy: Bytes!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  transactionHash: Bytes!
+}
