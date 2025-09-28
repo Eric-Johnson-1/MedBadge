@@ -1,0 +1,19 @@
+{
+    "name": "medbadge-subgraph",
+    "version": "0.1.0",
+    "private": true,
+    "description": "MedBadge Subgraph — The Graph indexer for vaccination SBT events",
+    "scripts": {
+        "codegen": "graph codegen",
+        "build": "graph build",
+        "deploy": "graph deploy --node https://api.studio.thegraph.com/deploy/ medbadge-core",
+        "create-local": "graph create --node http://localhost:8020/ medbadge-core",
+        "remove-local": "graph remove --node http://localhost:8020/ medbadge-core",
+        "deploy-local": "graph deploy --node http://localhost:8020/ --ipfs http://localhost:5001 medbadge-core",
+        "test": "graph test"
+    },
+    "dependencies": {
+        "@graphprotocol/graph-cli": "^0.92.0",
+        "@graphprotocol/graph-ts": "^0.36.0"
+    }
+}

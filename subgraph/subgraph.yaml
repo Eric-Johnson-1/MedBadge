@@ -1,0 +1,38 @@
+specVersion: 1.0.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: MedBadgeSBT
+    network: base-sepolia
+    source:
+      # Replace with actual deployed contract address
+      address: "0x0000000000000000000000000000000000000000"
+      abi: MedBadgeSBT
+      # Replace with actual deployment block number for faster indexing
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - VaccinationRecord
+        - User
+        - MedBadgeStats
+        - RevocationEvent
+        - ReinstatementEvent
+      abis:
+        - name: MedBadgeSBT
+          file: ./abis/MedBadgeSBT.json
+      eventHandlers:
+        - event: VaccinationMinted(indexed uint256,indexed address,uint16,uint8,uint48,indexed address)
+          handler: handleVaccinationMinted
+        - event: RecordRevoked(indexed uint256,indexed address,string)
+          handler: handleRecordRevoked
+        - event: RecordReinstated(indexed uint256,indexed address)
+          handler: handleRecordReinstated
+        - event: Transfer(indexed address,indexed address,indexed uint256)
+          handler: handleTransfer
+      file: ./src/mapping.ts
