@@ -3,12 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "description": "Blockchain-based vaccination record management system using Soulbound Tokens (ERC-5192)",
+  "workspaces": [
+    "contracts",
+    "backend",
+    "frontend",
+    "subgraph"
+  ],
   "scripts": {
     "contracts:build": "cd contracts && forge build",
     "contracts:test": "cd contracts && forge test -vvv",
     "backend:dev": "cd backend && bun run dev",
     "backend:build": "cd backend && bun run build",
     "frontend:dev": "cd frontend && bun run dev",
-    "frontend:build": "cd frontend && bun run build"
+    "frontend:build": "cd frontend && bun run build",
+    "subgraph:codegen": "cd subgraph && bun run codegen",
+    "subgraph:build": "cd subgraph && bun run build"
   }
 }
