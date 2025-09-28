@@ -104,4 +104,108 @@ export function handleVaccinationMinted(event: VaccinationMintedEvent): void {
     // These are not included in the VaccinationMinted event parameters
     const contract = MedBadgeSBT.bind(event.address);
 
+    // Fetch expirationTimestamp from getRecord()
+    const recordResult = contract.try_getRecord(tokenId);
+    if (!recordResult.reverted) {
+        // getRecord returns: (vaccineTypeId, dose, timestamp, expirationTimestamp, registrar, status)
+        record.expirationTimestamp = BigInt.fromI64(recordResult.value.getExpirationTimestamp());
+    } else {
+        record.expirationTimestamp = BigInt.zero();
+    }
+
+    // Fetch metadataURI from tokenURI()
+    const uriResult = contract.try_tokenURI(tokenId);
+    if (!uriResult.reverted) {
+        record.metadataURI = uriResult.value;
+    } else {
+        record.metadataURI = "";
+    }
+
+    // Link to user entity
+    const user = getOrCreateUser(event.params.vaccinee, event.block.timestamp);
+    record.vaccinee = user.id;
+    record.save();
+
+    // Update user stats
+    user.recordCount = user.recordCount.plus(BigInt.fromI32(1));
+    user.lastMintTimestamp = event.block.timestamp;
+    user.save();
+
+    // Update global stats
+    const stats = getOrCreateStats();
+    stats.totalRecords = stats.totalRecords.plus(BigInt.fromI32(1));
+    stats.lastUpdatedBlock = event.block.number;
+    stats.lastUpdatedTimestamp = event.block.timestamp;
+    stats.save();
+}
+
+/**
+ * Handle RecordRevoked event.
+ * Updates the record status to "Revoked" and creates an immutable audit trail entity.
+ */
+export function handleRecordRevoked(event: RecordRevokedEvent): void {
+    const tokenId = event.params.tokenId;
+    const id = tokenId.toString();
+
+    // Update the record status
+    const record = VaccinationRecord.load(id);
+    if (record !== null) {
+        record.status = "Revoked";
+        record.revocationReason = event.params.reason;
+        record.save();
+    }
+
+    // Create immutable revocation audit event
+    const revocationId = event.transaction.hash.toHexString() + "-" + event.logIndex.toString();
+    const revocation = new RevocationEvent(revocationId);
+    revocation.tokenId = tokenId;
+    revocation.revokedBy = event.params.revokedBy;
+    revocation.reason = event.params.reason;
+    revocation.blockNumber = event.block.number;
+    revocation.timestamp = event.block.timestamp;
+    revocation.transactionHash = event.transaction.hash;
+    revocation.save();
+}
+
+/**
+ * Handle RecordReinstated event.
+ * Restores the record status to "Active" and creates an audit trail entity.
+ */
+export function handleRecordReinstated(event: RecordReinstatedEvent): void {
+    const tokenId = event.params.tokenId;
+    const id = tokenId.toString();
+
+    // Restore the record status
+    const record = VaccinationRecord.load(id);
+    if (record !== null) {
+        record.status = "Active";
+        record.revocationReason = null;
+        record.save();
+    }
+
+    // Create immutable reinstatement audit event
+    const reinstatementId = event.transaction.hash.toHexString() + "-" + event.logIndex.toString();
+    const reinstatement = new ReinstatementEvent(reinstatementId);
+    reinstatement.tokenId = tokenId;
+    reinstatement.reinstatedBy = event.params.reinstatedBy;
+    reinstatement.blockNumber = event.block.number;
+    reinstatement.timestamp = event.block.timestamp;
+    reinstatement.transactionHash = event.transaction.hash;
+    reinstatement.save();
+}
+
+/**
+ * Handle Transfer event.
+ * For SBTs, this only fires on mint (from = 0x0).
+ * Used to capture the vaccinee address link if VaccinationMinted handler
+ * hasn't already created the record.
+ */
+export function handleTransfer(event: TransferEvent): void {
+    // Only process minting events (from zero address)
+    if (event.params.from.notEqual(ZERO_ADDRESS)) {
+        return;
+    }
+
+    // Ensure user entity exists for the recipient
+    getOrCreateUser(event.params.to, event.block.timestamp);
 }
