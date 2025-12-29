@@ -108,3 +108,86 @@ forge script script/DeployMedBadge.s.sol --rpc-url http://localhost:8545 --broad
 ```
 
 ### Backend
+
+```bash
+# Copy and configure environment
+cp backend/.env.example backend/.env
+
+# Start development server
+bun run backend:dev
+```
+
+### Frontend
+
+```bash
+# Copy and configure environment
+cp frontend/.env.example frontend/.env.local
+
+# Start development server
+bun run frontend:dev
+```
+
+### Both (concurrent)
+
+```bash
+bun run dev
+```
+
+## 📜 Smart Contracts
+
+| Contract           | Description                                                  |
+| ------------------ | ------------------------------------------------------------ |
+| `IERC5192`         | Minimal Soulbound NFT interface standard                     |
+| `VaccineRegistry`  | On-chain extensible vaccine type registry                    |
+| `RegistrarManager` | Institution-tier registrar permission management             |
+| `MedBadgeSBT`      | Core Soulbound Token — mint, revoke, batch-revoke, reinstate |
+
+### Key Features
+
+- **Storage-optimized** `VaccinationRecord` struct — 2 slots (35 bytes)
+- **Dual access control**: Phase 1 (owner direct) + Phase 2 (institution admin)
+- **Revocation audit trail**: reason stored on-chain with reinstatement support
+- **Batch operations**: mass recall via `batchRevokeRecords`
+- **Emergency pause**: Pausable + ReentrancyGuard
+
+## 🔌 API Endpoints
+
+| Method   | Path                            | Auth | Description                        |
+| -------- | ------------------------------- | ---- | ---------------------------------- |
+| `GET`    | `/health`                       | —    | Health check                       |
+| `GET`    | `/api/v1/user/:address/records` | —    | User vaccination records           |
+| `GET`    | `/api/v1/user/:address/level`   | —    | User level & progress              |
+| `GET`    | `/api/v1/vaccines`              | —    | Registered vaccine types           |
+| `GET`    | `/api/v1/records/:tokenId`      | —    | Single record                      |
+| `GET`    | `/api/v1/stats`                 | —    | System statistics                  |
+| `GET`    | `/api/v1/badge/:tokenId`        | —    | Dynamic badge image (SVG/PNG/WebP) |
+| `GET`    | `/api/v1/badge/:tokenId/json`   | —    | OpenSea metadata JSON              |
+| `POST`   | `/api/v1/metadata/encrypt`      | ✓    | Encrypt PII with wallet key        |
+| `POST`   | `/api/v1/metadata/upload`       | ✓    | Upload to IPFS                     |
+| `DELETE` | `/api/v1/metadata/:cid`         | ✓    | GDPR unpin                         |
+
+## 🔒 Security & Privacy
+
+- **Self-Sovereign Data**: Encryption key derived from wallet signature (SHA-256)
+- **GDPR Compliance**: Right to erasure via IPFS unpin + key destruction
+- **Auth**: EOA + ERC-1271 smart contract wallet signature verification
+- **Rate Limiting**: Tiered (public/authenticated/sensitive/badge) via Upstash
+- **Soulbound**: ERC-5192 — tokens are non-transferable by design
+
+## 🆙 User Level System
+
+| Level       | Points   | Discount |
+| ----------- | -------- | -------- |
+| 🥉 Bronze   | 0–199    | 0%       |
+| 🥈 Silver   | 200–499  | 5%       |
+| 🥇 Gold     | 500–799  | 10%      |
+| 💎 Platinum | 800–1199 | 15%      |
+| 👑 Diamond  | 1200+    | 20%      |
+
+**Formula**: `points = Σ (doses/maxDoses × 100) + fullImmunizationBonuses`
+
+## 🗺️ Roadmap
+
+Planned features and improvements for future releases:
+
+### 🌐 Internationalization & Localization
