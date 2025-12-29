@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Blockchain-based vaccination record management system using Soulbound Tokens (ERC-5192)",
+  "license": "MIT",
   "workspaces": [
     "contracts",
     "backend",
@@ -17,6 +18,11 @@
     "frontend:dev": "cd frontend && bun run dev",
     "frontend:build": "cd frontend && bun run build",
     "subgraph:codegen": "cd subgraph && bun run codegen",
-    "subgraph:build": "cd subgraph && bun run build"
+    "subgraph:build": "cd subgraph && bun run build",
+    "dev": "concurrently \"bun run backend:dev\" \"bun run frontend:dev\"",
+    "test": "bun run contracts:test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   }
 }
