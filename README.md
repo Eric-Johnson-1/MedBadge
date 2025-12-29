@@ -191,3 +191,84 @@ bun run dev
 Planned features and improvements for future releases:
 
 ### 🌐 Internationalization & Localization
+
+- [ ] Add more languages: Hindi, Thai, Vietnamese, Indonesian, Turkish, Russian, Ukrainian, Swahili
+- [ ] Automatic locale detection via browser geolocation API
+- [ ] Full RTL (Right-to-Left) layout support for Arabic and Hebrew
+- [ ] Locale-aware date, number, and currency formatting
+- [ ] Community-driven translation portal (Crowdin/Weblate)
+- [ ] Per-user language preference stored on-chain or in user profile
+
+### ♿ Accessibility (a11y)
+
+- [ ] Full WCAG 2.2 AA compliance audit and certification
+- [ ] Screen reader optimization (ARIA landmarks, live regions, announcements)
+- [ ] Keyboard navigation for all interactive elements (focus traps, skip links)
+- [ ] High contrast mode and custom color themes
+- [ ] Reduced motion mode (`prefers-reduced-motion` support)
+- [ ] Font size scaling without layout breakage
+- [ ] Voice control and speech-to-text integration for form inputs
+
+### 📱 Frontend & UX
+
+- [ ] Progressive Web App (PWA) with offline support and push notifications
+- [ ] QR code generation for instant badge verification
+- [ ] Dark/Light theme toggle with system preference detection
+- [ ] Animated scroll transitions and skeleton loading states
+- [ ] Mobile-native gesture support (swipe to navigate records)
+- [ ] Interactive onboarding tutorial for first-time users
+- [ ] Badge sharing to social media (OpenGraph image preview)
+- [ ] Multi-wallet dashboard (view records across multiple wallets)
+
+### ⛓️ Smart Contracts & On-Chain
+
+- [ ] ERC-4337 Account Abstraction — gasless onboarding with social login
+- [ ] Expiration timestamps on SBTs for time-limited immunizations
+- [ ] Verifier role with on-chain permission management
+- [ ] Institution-level registrar management (sub-admins per hospital)
+- [ ] Cross-chain badge portability (Base ↔ Ethereum ↔ Polygon)
+- [ ] Zero-knowledge proof verification (selective disclosure)
+- [ ] On-chain governance for vaccine registry updates
+- [ ] Multi-sig admin operations for critical contract functions
+
+### 🔧 Backend & Infrastructure
+
+- [ ] WebSocket API for real-time record update notifications
+- [ ] GraphQL API layer alongside REST
+- [ ] Redis-backed session management and caching layer
+- [ ] Webhook integrations for healthcare provider systems (HL7 FHIR)
+- [ ] Background job queue for asynchronous badge rendering
+- [ ] API versioning strategy (v2, v3) with deprecation policies
+- [ ] Horizontal scaling with load balancer support
+- [ ] Automated database backup and disaster recovery
+
+### 🔒 Security & Privacy
+
+- [ ] Device fingerprinting for enhanced authentication
+- [ ] Hardware wallet (Ledger/Trezor) optimized signing flows
+- [ ] Audit log dashboard for data access history
+- [ ] Configurable data retention policies per jurisdiction
+- [ ] End-to-end encrypted record sharing with time-limited access links
+- [ ] Bug bounty program and professional security audit
+
+### 📊 Analytics & Compliance
+
+- [ ] Admin dashboard with vaccination statistics and heatmaps
+- [ ] WHO ICD-11 vaccine code standard integration
+- [ ] EU Digital COVID Certificate (DCC) format compatibility
+- [ ] SMART Health Cards interoperability
+- [ ] Regulatory compliance reporting tools (HIPAA, GDPR, PIPL)
+- [ ] Automated compliance audit trails
+
+### 🤝 Ecosystem & Integrations
+
+- [ ] Partner integration API for pharmacies, clinics, and insurers
+- [ ] Automated discount verification for partner merchants
+- [ ] Travel verification integration (airline & border control APIs)
+- [ ] Insurance premium reduction proof generation
+- [ ] Healthcare provider SDK for easy SBT minting
+- [ ] Open API documentation with interactive playground (Swagger/Redoc)
+
+## ⚖️ License
+
+MIT
