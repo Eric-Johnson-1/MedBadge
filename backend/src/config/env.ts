@@ -7,9 +7,15 @@ import { z } from "zod";
  */
 const isProduction = process.env.NODE_ENV === "production";
 
-/** Helper: require a value in production, allow default in development */
+/**
+ * Helper: require a value in production, allow default in development.
+ * In dev mode, wraps the schema with .or(z.literal("")) to accept empty strings,
+ * then applies the default value. This prevents .min(1) failures on dev defaults.
+ */
 function requiredInProduction<T extends z.ZodTypeAny>(schema: T, devDefault: z.input<T>) {
-    return isProduction ? schema : schema.default(devDefault);
+    if (isProduction) return schema;
+    // In development, allow empty strings to pass validation before applying default
+    return schema.or(z.literal("")).default(devDefault) as unknown as T;
 }
 
 const envSchema = z.object({
