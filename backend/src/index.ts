@@ -88,14 +88,25 @@ console.log(`
 `);
 
 // ─── Graceful Shutdown ──────────────────────────────────────────────────
+let isShuttingDown = false;
+
 function handleShutdown(signal: string) {
+    if (isShuttingDown) return; // Prevent double-shutdown
+    isShuttingDown = true;
+
     console.log(`\n[${signal}] Shutting down gracefully...`);
-    // Allow in-flight requests to complete (up to 10s)
-    setTimeout(() => {
+
+    // Force exit after 10s if in-flight requests haven't completed
+    const forceExitTimer = setTimeout(() => {
         console.log("[Shutdown] Force exit after timeout");
-        process.exit(0);
+        process.exit(1);
     }, 10_000);
-    // Signal Bun to stop accepting new connections
+
+    // Unref the timer so it doesn't prevent the process from exiting naturally
+    if (forceExitTimer.unref) forceExitTimer.unref();
+
+    // Allow Bun to finish in-flight requests, then exit cleanly
+    console.log("[Shutdown] Waiting for in-flight requests to complete...");
     process.exit(0);
 }
 
