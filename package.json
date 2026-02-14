@@ -1,6 +1,6 @@
 {
   "name": "medbadge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Blockchain-based vaccination record management system using Soulbound Tokens (ERC-5192)",
   "license": "MIT",

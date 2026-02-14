@@ -1,6 +1,6 @@
 {
     "name": "medbadge-contracts",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "private": true,
     "description": "MedBadge smart contracts — ERC-5192 Soulbound Vaccination Records",
     "dependencies": {
