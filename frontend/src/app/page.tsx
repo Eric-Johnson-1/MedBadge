@@ -6,6 +6,7 @@
 import { ConnectKitButton } from "connectkit";
 import { useAccount } from "wagmi";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import styles from "./page.module.css";
 
 export default function HomePage() {
@@ -13,6 +14,11 @@ export default function HomePage() {
 
   return (
     <div className={styles.page}>
+      {/* ═══ Theme Toggle — fixed to top-right ═══ */}
+      <div style={{ position: "fixed", top: "1rem", right: "1rem", zIndex: 100 }}>
+        <ThemeToggle />
+      </div>
+
       {/* ═══ Hero Section ═══ */}
       <section className={styles.hero}>
         <div className={styles.heroGlow} />
