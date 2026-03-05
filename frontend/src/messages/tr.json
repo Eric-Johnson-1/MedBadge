@@ -1,0 +1,95 @@
+{
+    "nav": {
+        "home": "Ana Sayfa",
+        "records": "Kayıtlarım",
+        "verify": "Doğrula",
+        "registrar": "Kayıt Portalı"
+    },
+    "hero": {
+        "title": "Sağlığınız, Zincir Üzerinde.",
+        "subtitle": "MedBadge, aşı kayıtlarını Base üzerinde kurcalamaya dayanıklı Soulbound Token'lara dönüştürerek sağlık verilerinizin doğrulanabilir sahipliğini size verir.",
+        "connectWallet": "Cüzdan Bağla",
+        "viewRecords": "Kayıtlarımı Görüntüle",
+        "learnMore": "Daha Fazla Bilgi"
+    },
+    "features": {
+        "soulbound": {
+            "title": "Soulbound ve Değiştirilemez",
+            "description": "Kimliğinize kalıcı olarak bağlı, aktarılamaz token'lar. Hiç kimse aşı geçmişinizi taklit edemez, çalamaz veya değiştiremez."
+        },
+        "privacy": {
+            "title": "Kendi Kendine Egemen Veri",
+            "description": "Hassas sağlık verileriniz cüzdan anahtarınızla şifrelenir. Yalnızca siz erişim izni verebilirsiniz — gerçek veri sahipliği."
+        },
+        "dynamic": {
+            "title": "Dinamik Görsel Rozetler",
+            "description": "Her gün değişen güzel, otomatik güncellenen rozetler. Hızlı bir görsel kontrolle aşı durumunuzu kanıtlayın."
+        },
+        "compliance": {
+            "title": "GDPR Uyumlu",
+            "description": "Silme hakkı yerleşik. Anahtarınızı iptal edin ve IPFS'den ayırın — verilerinize kalıcı olarak erişilemez hale gelir."
+        }
+    },
+    "stats": {
+        "title": "Rakamlarla MedBadge",
+        "totalRecords": "Verilen Kayıtlar",
+        "totalUsers": "Benzersiz Kullanıcılar",
+        "totalInstitutions": "Kurumlar",
+        "totalVaccines": "Aşı Türleri"
+    },
+    "records": {
+        "title": "Aşı Kayıtlarım",
+        "empty": "Cüzdanınız için aşı kaydı bulunamadı.",
+        "connectPrompt": "Aşı kayıtlarınızı görüntülemek için cüzdanınızı bağlayın.",
+        "status": {
+            "active": "Aktif",
+            "revoked": "İptal Edildi",
+            "expired": "Süresi Doldu"
+        },
+        "details": {
+            "dose": "Doz",
+            "of": "/",
+            "vaccinated": "Aşılanma",
+            "expires": "Son Kullanma",
+            "registrar": "Düzenleyen",
+            "tokenId": "Token ID"
+        },
+        "filters": {
+            "all": "Tüm Kayıtlar",
+            "active": "Yalnızca Aktif",
+            "revoked": "Yalnızca İptal Edilmiş"
+        }
+    },
+    "level": {
+        "title": "MedBadge Seviyeniz",
+        "points": "puan",
+        "discount": "İndirim",
+        "nextLevel": "Sonraki Seviye",
+        "maxLevel": "Maksimum Seviyeye Ulaşıldı!",
+        "progress": "İlerleme"
+    },
+    "verify": {
+        "title": "Kaydı Doğrula",
+        "description": "Zincir üzerindeki bir aşı kaydını doğrulamak için Token ID girin.",
+        "inputPlaceholder": "Token ID Girin",
+        "button": "Doğrula",
+        "valid": "✅ Bu kayıt geçerli ve aktif.",
+        "invalid": "❌ Bu kayıt geçersiz veya iptal edilmiş.",
+        "notFound": "Kayıt bulunamadı."
+    },
+    "common": {
+        "loading": "Yükleniyor...",
+        "error": "Bir şeyler ters gitti",
+        "retry": "Tekrar Dene",
+        "noData": "Veri mevcut değil"
+    },
+    "footer": {
+        "description": "Base üzerine inşa edilmiş blok zinciri tabanlı aşı kaydı yönetimi.",
+        "links": "Hızlı Bağlantılar",
+        "resources": "Kaynaklar",
+        "docs": "Dokümantasyon",
+        "github": "GitHub",
+        "privacy": "Gizlilik Politikası",
+        "terms": "Hizmet Şartları"
+    }
+}
