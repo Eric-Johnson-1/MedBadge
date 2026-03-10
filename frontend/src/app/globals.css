@@ -175,6 +175,40 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ─── Skip Link (Accessibility) ──────────────────────────────────────── */
+.skip-to-content {
+  position: fixed;
+  top: -100%;
+  left: var(--space-4);
+  z-index: 9999;
+  padding: var(--space-3) var(--space-6);
+  background: var(--primary-500);
+  color: white;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  transition: top var(--transition-fast);
+  box-shadow: var(--shadow-lg);
+}
+
+.skip-to-content:focus {
+  top: var(--space-4);
+  outline: none;
+}
+
+/* ─── Focus Visible ──────────────────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid var(--primary-400);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Remove outline for mouse clicks, keep for keyboard */
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
 body {
   font-family: var(--font-sans);
   background: var(--surface-primary);
