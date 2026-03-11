@@ -42,9 +42,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
+        {/* Skip link — first focusable element for keyboard users */}
+        <a href="#main-content" className="skip-to-content">
+          Skip to main content
+        </a>
         <Web3Provider>
           <Header />
-          <main style={{ paddingTop: "60px", minHeight: "100vh" }}>
+          <main id="main-content" style={{ paddingTop: "60px", minHeight: "100vh" }}>
             {children}
           </main>
           <Footer />
