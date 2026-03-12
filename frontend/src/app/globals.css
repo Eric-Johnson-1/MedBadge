@@ -5,6 +5,9 @@
 
 /* ─── CSS Custom Properties ──────────────────────────────────────────── */
 :root {
+  /* Font scale factor — modified at runtime by FontSizeControl (1 = default) */
+  --font-scale: 1;
+
   /* Primary palette — medical blue-to-teal gradient */
   --primary-50: #e8f4fd;
   --primary-100: #b9dffa;
@@ -170,6 +173,8 @@
 }
 
 html {
+  /* Apply font scale factor to the root font-size for rem-based scaling */
+  font-size: calc(100% * var(--font-scale));
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
