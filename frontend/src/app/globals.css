@@ -513,6 +513,11 @@ p {
 
 /* ─── Responsive ─────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
+  /* Cap font scale on mobile to prevent layout overflow */
+  html {
+    --font-scale: min(var(--font-scale), 1);
+  }
+
   .container {
     padding: 0 var(--space-4);
   }
