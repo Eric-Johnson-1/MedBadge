@@ -616,3 +616,29 @@ p {
     scroll-behavior: auto;
   }
 }
+
+/* ─── System High Contrast Detection ─────────────────────────────────── */
+/* Automatically enable high contrast styles when the user's OS requests it */
+@media (prefers-contrast: more) {
+  :root {
+    --surface-glass-border: rgba(255, 255, 255, 0.25);
+  }
+
+  .glass-card {
+    border-width: 2px;
+  }
+
+  .btn {
+    border: 2px solid currentColor;
+    font-weight: 700;
+  }
+
+  .input {
+    border-width: 2px;
+  }
+
+  *:focus-visible {
+    outline-width: 3px;
+    outline-offset: 3px;
+  }
+}
