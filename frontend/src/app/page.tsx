@@ -8,6 +8,7 @@ import { useAccount } from "wagmi";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import FontSizeControl from "@/components/FontSizeControl";
+import HighContrastToggle from "@/components/HighContrastToggle";
 import styles from "./page.module.css";
 
 export default function HomePage() {
@@ -18,6 +19,7 @@ export default function HomePage() {
       {/* ═══ Accessibility Controls — fixed to top-right ═══ */}
       <div style={{ position: "fixed", top: "1rem", right: "1rem", zIndex: 100, display: "flex", alignItems: "center", gap: "0.5rem" }}>
         <FontSizeControl />
+        <HighContrastToggle />
         <ThemeToggle />
       </div>
 
