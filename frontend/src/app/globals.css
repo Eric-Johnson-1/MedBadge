@@ -163,6 +163,52 @@
   color: var(--gray-900);
 }
 
+/* ─── High Contrast Mode ─────────────────────────────────────────────── */
+/* Activated via data-contrast="high" on <html>. Increases border widths,
+   strengthens text contrast, and adds visible focus outlines for WCAG AAA. */
+[data-contrast="high"] {
+  --surface-glass-border: rgba(255, 255, 255, 0.25);
+}
+
+[data-contrast="high"] body {
+  color: #ffffff;
+}
+
+[data-contrast="high"] p {
+  color: var(--gray-200);
+}
+
+[data-contrast="high"] .glass-card {
+  border-width: 2px;
+}
+
+[data-contrast="high"] .btn {
+  border: 2px solid currentColor;
+  font-weight: 700;
+}
+
+[data-contrast="high"] .input {
+  border-width: 2px;
+}
+
+[data-contrast="high"] *:focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+
+/* High contrast + light theme variant */
+[data-theme="light"][data-contrast="high"] {
+  --surface-glass-border: rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="light"][data-contrast="high"] body {
+  color: #000000;
+}
+
+[data-theme="light"][data-contrast="high"] p {
+  color: var(--gray-900);
+}
+
 /* ─── Reset & Base ───────────────────────────────────────────────────── */
 *,
 *::before,
@@ -568,5 +614,31 @@ p {
 
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* ─── System High Contrast Detection ─────────────────────────────────── */
+/* Automatically enable high contrast styles when the user's OS requests it */
+@media (prefers-contrast: more) {
+  :root {
+    --surface-glass-border: rgba(255, 255, 255, 0.25);
+  }
+
+  .glass-card {
+    border-width: 2px;
+  }
+
+  .btn {
+    border: 2px solid currentColor;
+    font-weight: 700;
+  }
+
+  .input {
+    border-width: 2px;
+  }
+
+  *:focus-visible {
+    outline-width: 3px;
+    outline-offset: 3px;
   }
 }
