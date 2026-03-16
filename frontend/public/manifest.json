@@ -1,0 +1,29 @@
+{
+    "name": "MedBadge — Blockchain Vaccination Records",
+    "short_name": "MedBadge",
+    "description": "Transform vaccination records into tamper-proof Soulbound Tokens on the blockchain.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#0a0e1a",
+    "theme_color": "#0d8be0",
+    "orientation": "portrait-primary",
+    "categories": ["health", "medical"],
+    "icons": [
+        {
+            "src": "/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
