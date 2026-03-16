@@ -77,14 +77,16 @@ app.notFound((c) =>
 );
 
 // ─── Start server ────────────────────────────────────────────────────────
+const BOX_WIDTH = 46; // inner character width of the banner box
+const titleLine = `🛡️  MedBadge API v${version}`;
 console.log(`
-╔══════════════════════════════════════════════╗
-║          🛡️  MedBadge API v${version.padEnd(14)}      ║
-║                                              ║
-║  Port:    ${String(env.PORT).padEnd(35)}║
-║  Mode:    ${env.NODE_ENV.padEnd(35)}║
-║  Chain:   ${String(env.CHAIN_ID).padEnd(35)}║
-╚══════════════════════════════════════════════╝
+╔${"═".repeat(BOX_WIDTH)}╗
+║${titleLine.padStart(Math.floor((BOX_WIDTH + titleLine.length) / 2)).padEnd(BOX_WIDTH)}║
+║${" ".repeat(BOX_WIDTH)}║
+║  Port:    ${String(env.PORT).padEnd(BOX_WIDTH - 12)}║
+║  Mode:    ${env.NODE_ENV.padEnd(BOX_WIDTH - 12)}║
+║  Chain:   ${String(env.CHAIN_ID).padEnd(BOX_WIDTH - 12)}║
+╚${"═".repeat(BOX_WIDTH)}╝
 `);
 
 // ─── Graceful Shutdown ──────────────────────────────────────────────────
