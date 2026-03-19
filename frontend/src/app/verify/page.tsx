@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useReadContract } from "wagmi";
 import { contractAddresses } from "@/config/wagmi";
 import { MedBadgeSBTABI } from "@/config/contracts";
+import QRCodeDisplay from "@/components/verify/QRCodeDisplay";
 import styles from "./page.module.css";
 
 export default function VerifyPage() {
@@ -158,6 +159,11 @@ export default function VerifyPage() {
                                             )}
                                         </div>
                                     )}
+
+                                    {/* QR Code for sharing verification */}
+                                    <div style={{ marginTop: "var(--space-6)", paddingTop: "var(--space-4)", borderTop: "1px solid var(--surface-glass-border)" }}>
+                                        <QRCodeDisplay tokenId={queryTokenId.toString()} size={160} />
+                                    </div>
                                 </div>
                             )}
                         </div>
