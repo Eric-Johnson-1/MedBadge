@@ -4,16 +4,30 @@
  * Verify page — check the on-chain validity of a vaccination record.
  * Supports both on-chain verification (via Wagmi) and API fallback.
  */
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useReadContract } from "wagmi";
+import { useSearchParams } from "next/navigation";
 import { contractAddresses } from "@/config/wagmi";
 import { MedBadgeSBTABI } from "@/config/contracts";
 import QRCodeDisplay from "@/components/verify/QRCodeDisplay";
 import styles from "./page.module.css";
 
 export default function VerifyPage() {
+    const searchParams = useSearchParams();
     const [tokenIdInput, setTokenIdInput] = useState("");
     const [queryTokenId, setQueryTokenId] = useState<bigint | null>(null);
+
+    // Auto-populate from URL query param (?token=42) — supports QR code scanning
+    useEffect(() => {
+        const tokenParam = searchParams.get("token");
+        if (tokenParam) {
+            const parsed = parseInt(tokenParam, 10);
+            if (!isNaN(parsed) && parsed >= 0) {
+                setTokenIdInput(tokenParam);
+                setQueryTokenId(BigInt(parsed));
+            }
+        }
+    }, [searchParams]);
 
     // On-chain reads — only when queryTokenId is set
     const {
